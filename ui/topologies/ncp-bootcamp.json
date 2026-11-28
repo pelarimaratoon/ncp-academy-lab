@@ -1,0 +1,131 @@
+{
+ "name": "ncp-bootcamp",
+ "mgmt": {
+  "network": "ncp-mgmt",
+  "subnet": "172.20.20.0/24"
+ },
+ "nodes": [
+  {
+   "id": "spine3",
+   "kind": "switch",
+   "x": 350,
+   "y": 90
+  },
+  {
+   "id": "spine4",
+   "kind": "switch",
+   "x": 650,
+   "y": 90
+  },
+  {
+   "id": "leaf1",
+   "kind": "switch",
+   "x": 250,
+   "y": 280
+  },
+  {
+   "id": "leaf2",
+   "kind": "switch",
+   "x": 750,
+   "y": 280
+  },
+  {
+   "id": "host1",
+   "kind": "host",
+   "x": 150,
+   "y": 480
+  },
+  {
+   "id": "host2",
+   "kind": "host",
+   "x": 350,
+   "y": 480
+  },
+  {
+   "id": "host3",
+   "kind": "host",
+   "x": 650,
+   "y": 480
+  },
+  {
+   "id": "host4",
+   "kind": "host",
+   "x": 850,
+   "y": 480
+  }
+ ],
+ "links": [
+  {
+   "a": "leaf1",
+   "ap": "swp1",
+   "b": "spine3",
+   "bp": "swp1"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp2",
+   "b": "spine4",
+   "bp": "swp1"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp1",
+   "b": "spine3",
+   "bp": "swp2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp2",
+   "b": "spine4",
+   "bp": "swp2"
+  },
+  {
+   "a": "spine3",
+   "ap": "swp3",
+   "b": "spine4",
+   "bp": "swp3"
+  },
+  {
+   "a": "spine3",
+   "ap": "swp4",
+   "b": "spine4",
+   "bp": "swp4"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp5",
+   "b": "leaf2",
+   "bp": "swp5"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp6",
+   "b": "leaf2",
+   "bp": "swp6"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp8",
+   "b": "host1",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp9",
+   "b": "host2",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp8",
+   "b": "host3",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp9",
+   "b": "host4",
+   "bp": "eth2"
+  }
+ ]
+}

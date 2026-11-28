@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run once by containerlab (exec:) after all links exist: wait for FRR, start LLDP, restore config.
+i=0
+while ! vtysh -c 'show version' >/dev/null 2>&1; do
+  i=$((i + 1)); [ "$i" -gt 60 ] && { echo "ncp-boot: FRR did not start" >&2; exit 1; }
+  sleep 1
+done
+pgrep lldpd >/dev/null 2>&1 || lldpd -x >/dev/null 2>&1 || true
+exec nvl boot

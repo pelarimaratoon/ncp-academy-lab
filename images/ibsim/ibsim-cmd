@@ -1,0 +1,5 @@
+#!/bin/bash
+# ibsim-cmd <console command...>   e.g.  ibsim-cmd Unlink '"leaf01"[21]'   (sends it to the ibsim console)
+echo "$*" > /tmp/ibsim.in
+sleep 1
+tail -n 3 /var/log/ibsim.log

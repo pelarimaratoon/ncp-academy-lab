@@ -1,0 +1,3 @@
+# leaf1 - P01 first steps: hostname + all ports admin up (complete config, replaces anything pending)
+nv set system hostname leaf1
+nv set interface swp1,swp2,swp5,swp6,swp8,swp9

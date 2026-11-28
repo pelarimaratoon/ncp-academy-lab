@@ -1,0 +1,6 @@
+# leaf2 - P02 basic switch functions: loopback + routed point-to-point links, jumbo MTU on swp1 (complete config, replaces anything pending)
+nv set system hostname leaf2
+nv set interface lo ip address 172.16.100.2/32
+nv set interface swp1 ip address 172.16.23.2/24
+nv set interface swp2 ip address 172.16.24.2/24
+nv set interface swp1 link mtu 9000

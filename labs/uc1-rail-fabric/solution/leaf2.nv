@@ -1,0 +1,16 @@
+# leaf2 = rail 2: server s NIC2 on swpS (10.2.S.0/31), uplinks swp9 (spine1) / swp10 (spine2)
+nv set system hostname leaf2
+nv set interface lo ip address 10.0.0.2/32
+nv set interface swp1-4,9-10
+nv set interface swp1 ip address 10.2.1.0/31
+nv set interface swp2 ip address 10.2.2.0/31
+nv set interface swp3 ip address 10.2.3.0/31
+nv set interface swp4 ip address 10.2.4.0/31
+nv set router bgp autonomous-system 65002
+nv set router bgp router-id 10.0.0.2
+nv set vrf default router bgp neighbor swp9 remote-as external
+nv set vrf default router bgp neighbor swp9 bfd enable on
+nv set vrf default router bgp neighbor swp10 remote-as external
+nv set vrf default router bgp neighbor swp10 bfd enable on
+nv set vrf default router bgp address-family ipv4-unicast network 10.0.0.2/32
+nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on

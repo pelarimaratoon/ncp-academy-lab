@@ -1,0 +1,13 @@
+# leaf1 - solution (cumulative)
+nv set system hostname leaf1
+nv set interface lo ip address 172.16.100.1/32
+nv set interface swp1-2
+nv set router bgp autonomous-system 65101
+nv set router bgp router-id 172.16.100.1
+nv set vrf default router bgp neighbor swp1 remote-as external
+nv set vrf default router bgp neighbor swp2 remote-as external
+nv set vrf default router bgp address-family ipv4-unicast network 172.16.100.1/32
+nv set interface swp8 ip address 172.16.18.1/24
+nv set interface swp9 ip address 172.16.19.1/24
+nv set vrf default router bgp address-family ipv4-unicast network 172.16.18.0/24
+nv set vrf default router bgp address-family ipv4-unicast network 172.16.19.0/24

@@ -1,0 +1,3 @@
+#!/bin/sh
+export PYTHONPATH=/opt/nvlite NVLITE_PROG=nv
+exec python3 -m nvlite "$@"

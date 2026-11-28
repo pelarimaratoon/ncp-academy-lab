@@ -1,0 +1,5 @@
+# spine3 - P03 VLANs + trunks + STP (spine3 is the root bridge) (complete config, replaces anything pending)
+nv set system hostname spine3
+nv set bridge domain br_default vlan 2-3
+nv set interface swp1-2 bridge domain br_default
+nv set bridge domain br_default stp priority 4096

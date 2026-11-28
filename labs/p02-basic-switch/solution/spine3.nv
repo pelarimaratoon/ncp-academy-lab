@@ -1,0 +1,6 @@
+# spine3 - P02 basic switch functions: loopback + routed point-to-point links, jumbo MTU on swp1 (complete config, replaces anything pending)
+nv set system hostname spine3
+nv set interface lo ip address 172.16.100.3/32
+nv set interface swp1 ip address 172.16.13.3/24
+nv set interface swp2 ip address 172.16.23.3/24
+nv set interface swp1 link mtu 9000

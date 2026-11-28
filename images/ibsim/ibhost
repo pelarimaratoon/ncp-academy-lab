@@ -1,0 +1,13 @@
+#!/bin/bash
+# ibhost <node> [command...]  - run IB tools "as if logged in" on a simulated node.
+#   ibhost "dgx01 mlx5_0"            open a shell on that HCA
+#   ibhost "dgx01 mlx5_0" ibstat     run one command
+# (a switch cannot run tools; use the SM node ufm01 or a dgx HCA)
+SO=$(ls /usr/lib/*/umad2sim/libumad2sim.so | head -1)
+node="${1:?usage: ibhost <node name, e.g. 'dgx01 mlx5_0'> [command...]}"; shift
+export SIM_HOST="$node" LD_PRELOAD="$SO"
+if [ $# -eq 0 ]; then
+  export PS1="[$node] \\w# "
+  exec bash --norc
+fi
+exec "$@"

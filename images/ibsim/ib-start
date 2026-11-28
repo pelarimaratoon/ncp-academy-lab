@@ -1,0 +1,21 @@
+#!/bin/bash
+# Start the simulated InfiniBand fabric: ibsim (the "hardware") + OpenSM (the subnet manager on ufm01).
+set -e
+SO=$(ls /usr/lib/*/umad2sim/libumad2sim.so | head -1)
+NET=/opt/ib/fabric.net
+python3 /opt/ib/gen_net.py ${IB_GEN_ARGS:-} > "$NET"
+mkdir -p /var/log/opensm /var/cache/opensm
+
+# ibsim reads commands from stdin; keep it open with a fifo so it stays alive in the background.
+rm -f /tmp/ibsim.in; mkfifo /tmp/ibsim.in
+( sleep infinity > /tmp/ibsim.in ) &
+ibsim -s "$NET" < /tmp/ibsim.in > /var/log/ibsim.log 2>&1 &
+sleep 2
+
+# OpenSM runs on the first node in the topology file (ufm01), as UFM would in a real NCP cluster.
+export OSM_TMP_DIR=/var/log/opensm OSM_CACHE_DIR=/var/cache/opensm
+LD_PRELOAD="$SO" opensm -f /var/log/opensm/opensm.log -P /etc/opensm/partitions.conf \
+   --routing_engine "${IB_ROUTING:-ftree,updn}" -s 0 > /var/log/opensm/stdout.log 2>&1 &
+
+echo "ibsim + opensm started; topology: $NET"
+tail -f /dev/null

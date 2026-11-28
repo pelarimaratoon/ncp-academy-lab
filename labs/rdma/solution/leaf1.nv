@@ -1,0 +1,5 @@
+# leaf1 - RDMA lab: one VLAN-aware bridge, both hosts in VLAN 50
+nv set system hostname leaf1
+nv set bridge domain br_default vlan 50
+nv set interface swp1 bridge domain br_default access 50
+nv set interface swp2 bridge domain br_default access 50

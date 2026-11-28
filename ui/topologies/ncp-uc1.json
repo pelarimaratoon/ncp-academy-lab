@@ -1,0 +1,215 @@
+{
+ "name": "ncp-uc1",
+ "mgmt": {
+  "network": "ncp-uc1-mgmt",
+  "subnet": "172.20.31.0/24"
+ },
+ "nodes": [
+  {
+   "id": "spine1",
+   "kind": "switch",
+   "x": 380,
+   "y": 80
+  },
+  {
+   "id": "spine2",
+   "kind": "switch",
+   "x": 620,
+   "y": 80
+  },
+  {
+   "id": "leaf1",
+   "kind": "switch",
+   "x": 140,
+   "y": 260
+  },
+  {
+   "id": "leaf2",
+   "kind": "switch",
+   "x": 380,
+   "y": 260
+  },
+  {
+   "id": "leaf3",
+   "kind": "switch",
+   "x": 620,
+   "y": 260
+  },
+  {
+   "id": "leaf4",
+   "kind": "switch",
+   "x": 860,
+   "y": 260
+  },
+  {
+   "id": "gpu1",
+   "kind": "host",
+   "x": 140,
+   "y": 470
+  },
+  {
+   "id": "gpu2",
+   "kind": "host",
+   "x": 380,
+   "y": 470
+  },
+  {
+   "id": "gpu3",
+   "kind": "host",
+   "x": 620,
+   "y": 470
+  },
+  {
+   "id": "gpu4",
+   "kind": "host",
+   "x": 860,
+   "y": 470
+  }
+ ],
+ "links": [
+  {
+   "a": "leaf1",
+   "ap": "swp9",
+   "b": "spine1",
+   "bp": "swp1"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp10",
+   "b": "spine2",
+   "bp": "swp1"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp1",
+   "b": "gpu1",
+   "bp": "eth1"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp2",
+   "b": "gpu2",
+   "bp": "eth1"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp3",
+   "b": "gpu3",
+   "bp": "eth1"
+  },
+  {
+   "a": "leaf1",
+   "ap": "swp4",
+   "b": "gpu4",
+   "bp": "eth1"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp9",
+   "b": "spine1",
+   "bp": "swp2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp10",
+   "b": "spine2",
+   "bp": "swp2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp1",
+   "b": "gpu1",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp2",
+   "b": "gpu2",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp3",
+   "b": "gpu3",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf2",
+   "ap": "swp4",
+   "b": "gpu4",
+   "bp": "eth2"
+  },
+  {
+   "a": "leaf3",
+   "ap": "swp9",
+   "b": "spine1",
+   "bp": "swp3"
+  },
+  {
+   "a": "leaf3",
+   "ap": "swp10",
+   "b": "spine2",
+   "bp": "swp3"
+  },
+  {
+   "a": "leaf3",
+   "ap": "swp1",
+   "b": "gpu1",
+   "bp": "eth3"
+  },
+  {
+   "a": "leaf3",
+   "ap": "swp2",
+   "b": "gpu2",
+   "bp": "eth3"
+  },
+  {
+   "a": "leaf3",
+   "ap": "swp3",
+   "b": "gpu3",
+   "bp": "eth3"
+  },
+  {
+   "a": "leaf3",
+   "ap": "swp4",
+   "b": "gpu4",
+   "bp": "eth3"
+  },
+  {
+   "a": "leaf4",
+   "ap": "swp9",
+   "b": "spine1",
+   "bp": "swp4"
+  },
+  {
+   "a": "leaf4",
+   "ap": "swp10",
+   "b": "spine2",
+   "bp": "swp4"
+  },
+  {
+   "a": "leaf4",
+   "ap": "swp1",
+   "b": "gpu1",
+   "bp": "eth4"
+  },
+  {
+   "a": "leaf4",
+   "ap": "swp2",
+   "b": "gpu2",
+   "bp": "eth4"
+  },
+  {
+   "a": "leaf4",
+   "ap": "swp3",
+   "b": "gpu3",
+   "bp": "eth4"
+  },
+  {
+   "a": "leaf4",
+   "ap": "swp4",
+   "b": "gpu4",
+   "bp": "eth4"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+# spine4 - P07 distributed symmetric routing: L3 VNI 4001 in VRF NVIDIA (needs a kernel with VRF) (complete config, replaces anything pending)
+nv set system hostname spine4
+nv set interface lo ip address 172.16.100.4/32
+nv set interface swp1-2
+nv set router bgp autonomous-system 65100
+nv set router bgp router-id 172.16.100.4
+nv set vrf default router bgp neighbor swp1 remote-as external
+nv set vrf default router bgp neighbor swp2 remote-as external
+nv set vrf default router bgp address-family ipv4-unicast network 172.16.100.4/32
+nv set evpn enable on
+nv set vrf default router bgp address-family l2vpn-evpn enable on
+nv set vrf default router bgp neighbor swp1 address-family l2vpn-evpn enable on
+nv set vrf default router bgp neighbor swp2 address-family l2vpn-evpn enable on

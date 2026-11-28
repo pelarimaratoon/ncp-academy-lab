@@ -1,0 +1,5 @@
+# spine3 - P04 VRR anycast gateway on both leaves (MLAG is not emulated) (complete config, replaces anything pending)
+nv set system hostname spine3
+nv set bridge domain br_default vlan 2-3
+nv set interface swp1-2 bridge domain br_default
+nv set bridge domain br_default stp priority 4096

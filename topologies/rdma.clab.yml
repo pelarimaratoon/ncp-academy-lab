@@ -1,0 +1,23 @@
+# Soft-RoCE lab: two hosts with software RDMA (rdma_rxe) connected through one Cumulus-style switch.
+#   rdma1 --- swp1 [leaf1] swp2 --- rdma2          (VLAN 50, 172.16.50.0/24)
+name: ncp-rdma
+mgmt:
+  network: ncp-rdma-mgmt
+  ipv4-subnet: 172.20.21.0/24
+topology:
+  kinds:
+    linux:
+      cap-add: [NET_ADMIN, SYS_ADMIN, NET_RAW, IPC_LOCK]
+  nodes:
+    leaf1:
+      kind: linux
+      image: ncp-lab/switch:latest
+      binds: ["../labs:/labs:ro"]
+      exec: [ncp-boot]
+    rdma1: &h
+      kind: linux
+      image: ncp-lab/rdma-host:latest
+    rdma2: *h
+  links:
+    - endpoints: ["leaf1:swp1", "rdma1:eth1"]
+    - endpoints: ["leaf1:swp2", "rdma2:eth1"]

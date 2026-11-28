@@ -1,0 +1,52 @@
+# Course lab topology (NVUE boot camp): 2 leaf + 2 spine + 4 hosts, same names and ports as the lab guide.
+#
+#            spine3 ----------- spine4        (swp3-4 : peerlink in the MLAG practice, unused here)
+#             |  \             /  |
+#          swp1  swp2       swp1  swp2
+#             |     \       /     |
+#           swp1     swp1  swp2  swp2
+#            leaf1 ========= leaf2             (swp5-6 : inter-leaf links, used by bond/STP practices)
+#           swp8 swp9       swp8 swp9
+#            |     |         |     |
+#         host1 host2     host3 host4          (eth2 on every host, as in the guide)
+name: ncp-bootcamp
+
+mgmt:
+  network: ncp-mgmt
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  kinds:
+    linux:
+      cap-add: [NET_ADMIN, SYS_ADMIN, NET_RAW]
+  nodes:
+    spine3: &sw
+      kind: linux
+      image: ncp-lab/switch:latest
+      binds:
+        - ../labs:/labs:ro
+      exec:
+        - ncp-boot
+    spine4: *sw
+    leaf1: *sw
+    leaf2: *sw
+    host1: &host
+      kind: linux
+      image: ncp-lab/host:latest
+      cap-add: [NET_ADMIN]
+    host2: *host
+    host3: *host
+    host4: *host
+  links:
+    - endpoints: ["leaf1:swp1", "spine3:swp1"]
+    - endpoints: ["leaf1:swp2", "spine4:swp1"]
+    - endpoints: ["leaf2:swp1", "spine3:swp2"]
+    - endpoints: ["leaf2:swp2", "spine4:swp2"]
+    - endpoints: ["spine3:swp3", "spine4:swp3"]
+    - endpoints: ["spine3:swp4", "spine4:swp4"]
+    - endpoints: ["leaf1:swp5", "leaf2:swp5"]
+    - endpoints: ["leaf1:swp6", "leaf2:swp6"]
+    - endpoints: ["leaf1:swp8", "host1:eth2"]
+    - endpoints: ["leaf1:swp9", "host2:eth2"]
+    - endpoints: ["leaf2:swp8", "host3:eth2"]
+    - endpoints: ["leaf2:swp9", "host4:eth2"]

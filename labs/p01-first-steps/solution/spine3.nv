@@ -1,0 +1,3 @@
+# spine3 - P01 first steps: hostname + all ports admin up (complete config, replaces anything pending)
+nv set system hostname spine3
+nv set interface swp1,swp2,swp3,swp4

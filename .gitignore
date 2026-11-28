@@ -1,0 +1,8 @@
+topologies/clab-*/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+topologies/ui-*.clab.yml
+curriculum/__pycache__/
+.venv/
