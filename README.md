@@ -11,7 +11,7 @@ Learn AI-cluster networking on your laptop: a **Cumulus-style Ethernet fabric** 
 You need **Docker** (Docker Desktop, 6 GiB+ RAM for the VM), `make` and Python 3.9+.
 
 ```bash
-git clone https://github.com/pelarimaraton/ncp-hgx-fabric-lab.git && cd ncp-hgx-fabric-lab
+git clone https://github.com/pelarimaratoon/ncp-hgx-fabric-lab.git && cd ncp-hgx-fabric-lab
 make build          # build the images (once, needs internet)
 make up             # start 2 leaf + 2 spine + 4 host
 make ui             # open http://127.0.0.1:8088
