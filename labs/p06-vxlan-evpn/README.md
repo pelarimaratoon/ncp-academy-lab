@@ -1,8 +1,8 @@
-# Practice 06: VXLAN dengan EVPN (L2 VNI)
+# Practice 06: VXLAN with EVPN (L2 VNI)
 
-**Materi:** Day 4 Unit 14-15, lab guide Practice 6. VNI 10 menyambung **VLAN 10 di leaf1** dengan **VLAN 100 di leaf2**; VNI 20 menyambung VLAN 20 dan VLAN 200 (VLAN hanya bermakna lokal, VNI yang global).
+**Material:** Day 4 Units 14-15, lab guide Practice 6. VNI 10 connects **VLAN 10 on leaf1** with **VLAN 100 on leaf2**; VNI 20 connects VLAN 20 and VLAN 200 (a VLAN is only locally meaningful, the VNI is global).
 
-## Tugas (lanjutan konfigurasi BGP Practice 05; port host menjadi access port)
+## Tasks (continuing the Practice 05 BGP configuration; the host ports become access ports)
 Leaf1:
 ```
 nv unset interface swp8
@@ -19,15 +19,15 @@ nv set vrf default router bgp neighbor swp1 address-family l2vpn-evpn enable on
 nv set vrf default router bgp neighbor swp2 address-family l2vpn-evpn enable on
 nv config apply
 ```
-Leaf2 memakai VLAN 100/200 dan source 172.16.100.2. Spine hanya perlu EVPN aktif di BGP (menerusan rute). Host: `./scripts/lab.sh hosts 06` (satu subnet per VNI).
+Leaf2 uses VLANs 100/200 and source 172.16.100.2. The spines only need EVPN enabled in BGP (they relay the routes). Hosts: `./scripts/lab.sh hosts 06` (one subnet per VNI).
 
-Periksa: `vtysh -c "show evpn vni"`, `vtysh -c "show bgp l2vpn evpn route"`, `bridge fdb show br br_default | grep -E "vxlan|extern"`, `ip -d link show vxlan10`. Ping host1 -> host3 (172.16.10.28) tanpa hop L3.
+Check: `vtysh -c "show evpn vni"`, `vtysh -c "show bgp l2vpn evpn route"`, `bridge fdb show br br_default | grep -E "vxlan|extern"`, `ip -d link show vxlan10`. Ping host1 -> host3 (172.16.10.28) with no L3 hop.
 
-Cek hasil: `make solve P=06`, `make verify P=06`.
+Check the result: `make solve P=06`, `make verify P=06`.
 
-<details><summary>Pertanyaan</summary>
+<details><summary>Questions</summary>
 
-- *Route type apa yang membawa MAC host?* Type-2 (MAC/IP). Daftar VTEP untuk flooding BUM dibawa Type-3 (inclusive multicast), hasilnya entri `00:00:00:00:00:00 dst <VTEP>` di fdb (head-end replication).
-- *Mengapa VTEP memakai loopback sebagai source?* Alamat stabil yang dijangkau lewat BGP underlay dan tidak bergantung pada satu link.
-- *Perbedaan dengan Cumulus asli:* nv-lite membuat satu device `vxlanNN` per VNI, sedangkan Cumulus memakai satu `vxlan48`.
+- *Which route type carries a host's MAC?* Type-2 (MAC/IP). The list of VTEPs for BUM flooding is carried by Type-3 (inclusive multicast), which results in `00:00:00:00:00:00 dst <VTEP>` entries in the fdb (head-end replication).
+- *Why does the VTEP use the loopback as its source?* It is a stable address that is reached through the BGP underlay and does not depend on any one link.
+- *Difference from real Cumulus:* nv-lite creates one `vxlanNN` device per VNI, whereas Cumulus uses a single `vxlan48`.
 </details>

@@ -1,11 +1,11 @@
-# Practice 03: VLAN, trunk, dan STP
+# Practice 03: VLANs, trunks, and STP
 
-**Materi:** Day 3 Unit 5 dan 7. **Tujuan:** bridge VLAN-aware `br_default`, access/trunk port, STP.
+**Material:** Day 3 Units 5 and 7. **Goal:** the VLAN-aware bridge `br_default`, access and trunk ports, STP.
 
-Semua switch (termasuk spine) menjadi bridge L2: leaf-spine membentuk loop, jadi STP harus memutusnya.
+All the switches (including the spines) become L2 bridges: leaf-spine forms a loop, so STP has to break it.
 
-## Tugas (mulai `make reset`)
-Leaf1 (leaf2 sama; spine hanya trunk):
+## Tasks (start with `make reset`)
+Leaf1 (leaf2 is the same; the spines are trunks only):
 ```
 nv set bridge domain br_default vlan 2-3
 nv set interface swp1-2 bridge domain br_default
@@ -13,16 +13,16 @@ nv set interface swp8 bridge domain br_default access 2
 nv set interface swp9 bridge domain br_default access 3
 nv config apply
 ```
-Spine3 dijadikan root: `nv set bridge domain br_default stp priority 4096`.
-Host: gunakan `./scripts/lab.sh hosts 03` (host1/3 di VLAN 2, host2/4 di VLAN 3).
+Make spine3 the root: `nv set bridge domain br_default stp priority 4096`.
+Hosts: use `./scripts/lab.sh hosts 03` (host1/3 in VLAN 2, host2/4 in VLAN 3).
 
-Periksa: `bridge vlan show`, `bridge link` (cari `state blocking`), `cat /sys/class/net/br_default/bridge/root_id`. Ping host1 -> host3 (172.16.2.3) dan host2 -> host4 (172.16.3.4). Tunggu ~10 detik setelah apply (STP).
+Check: `bridge vlan show`, `bridge link` (look for `state blocking`), `cat /sys/class/net/br_default/bridge/root_id`. Ping host1 -> host3 (172.16.2.3) and host2 -> host4 (172.16.3.4). Wait about 10 seconds after apply (STP).
 
-Cek hasil: `make solve P=03`, `make verify P=03`.
+Check the result: `make solve P=03`, `make verify P=03`.
 
-<details><summary>Pertanyaan</summary>
+<details><summary>Questions</summary>
 
-- *Mengapa ada port yang blocking?* Empat switch membentuk cincin L2; STP memblokir satu port agar tidak ada loop.
-- *Mengapa host1 tidak bisa ping host2?* Beda VLAN dan beda subnet; perlu routing (Practice 04).
-- *Catatan nv-lite:* STP di sini adalah STP kernel dengan timer cepat, bukan RSTP dari `mstpd`.
+- *Why is there a blocking port?* The four switches form an L2 ring; STP blocks one port so there is no loop.
+- *Why can host1 not ping host2?* They are in different VLANs and different subnets; routing is needed (Practice 04).
+- *nv-lite note:* STP here is the kernel's STP with fast timers, not the RSTP from `mstpd`.
 </details>

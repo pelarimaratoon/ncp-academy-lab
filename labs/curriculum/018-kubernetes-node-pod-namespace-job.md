@@ -2,36 +2,36 @@
 
 | | |
 |---|---|
-| Level | 1 - Pemula |
+| Level | 1 - Beginner |
 | Area | Kubernetes |
-| Sumber materi | Day 5 U5.2 (Kubernetes Overview) |
-| Jenis | TEORI, konsep/desain dengan kunci jawaban (tidak dieksekusi) |
-| Estimasi | 15 menit |
-| Status uji | belum diuji |
+| Source material | Day 5 U5.2 (Kubernetes Overview) |
+| Type | THEORY, concept/design with answer key (not executed) |
+| Estimated time | 15 min |
+| Test status | not tested yet |
 
-## Tujuan
+## Goal
 
-Mengenal objek dasar Kubernetes dan komponen control plane.
+Know the basic Kubernetes objects and the control plane components.
 
-## Langkah
+## Steps
 
-1. Sebut komponen: kube-apiserver, etcd, scheduler, controller-manager, kubelet, kube-proxy.
-2. Bedakan Pod, Job, Deployment, DaemonSet, Namespace, Service.
+1. Name the components: kube-apiserver, etcd, scheduler, controller-manager, kubelet, kube-proxy.
+2. Tell Pod, Job, Deployment, DaemonSet, Namespace and Service apart.
 
-## Solusi
+## Solution
 
 ```bash
-Pod       : satu atau lebih container dengan jaringan/penyimpanan bersama.
-Job       : menjalankan pod sampai selesai (cocok untuk training batch).
-Deployment: menjaga jumlah replika pod tetap berjalan.
-DaemonSet : satu replika pod di setiap node (mis. agen monitoring, driver).
-Namespace : lingkungan terisolasi untuk multi-tenant, dapat diberi resource quota.
-Service   : jaringan (ClusterIP, NodePort, LoadBalancer).
+Pod       : one or more containers sharing networking/storage.
+Job       : runs a pod to completion (good for batch training).
+Deployment: keeps the number of pod replicas running.
+DaemonSet : one pod replica on every node (e.g. monitoring agent, drivers).
+Namespace : isolated environment for multi-tenancy, can get a resource quota.
+Service   : networking (ClusterIP, NodePort, LoadBalancer).
 ```
 
-## Pertanyaan dan jawaban
+## Questions and answers
 
-<details><summary>Siapa yang memilih node untuk sebuah pod?</summary>
+<details><summary>Who picks the node for a pod?</summary>
 
-kube-scheduler, berdasarkan kebutuhan resource (mis. 1 GPU) dan node yang memenuhi syarat.
+kube-scheduler, based on resource requests (e.g. 1 GPU) and the nodes that qualify.
 </details>

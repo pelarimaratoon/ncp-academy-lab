@@ -1,176 +1,176 @@
-# Kurikulum 116 use case AI Infrastructure
+# 116 AI Infrastructure use cases
 
-Belajar terstruktur dari pemula sampai pakar, mengikuti materi NCP HGX (Day 1-5) Anda. Urutan nomor = urutan belajar yang disarankan. English version: [en/README.md](en/README.md).
+Structured learning from beginner to expert, following the NCP HGX course outline (Day 1-5). The numbering is the suggested study order. The same use cases are taught in the web UI (`make ui`) together with theory units and quizzes.
 
-**Jenis use case (jujur tentang apa yang benar-benar dijalankan):**
+**Use case types (honest about what is really executed):**
 
-- **RUN** (78): dijalankan di lab dan diverifikasi otomatis
-- **RUNVRF** (2): butuh kernel dengan VRF (OrbStack/Colima)
-- **CALC** (12): dihitung dan diverifikasi dengan Python
-- **DRILL** (10): latihan perintah dengan kunci jawaban (tidak dieksekusi)
-- **TEORI** (14): konsep/desain dengan kunci jawaban (tidak dieksekusi)
+- **RUN** (78): executed in the lab and verified automatically
+- **RUNVRF** (2): needs a kernel with VRF (OrbStack/Colima)
+- **CALC** (12): computed and verified in Python
+- **DRILL** (10): command drill with answer key (not executed)
+- **THEORY** (14): concept/design with answer key (not executed)
 
-Ringkasan uji terakhir: **90** use case lulus verifikasi otomatis dari 92 yang bisa diverifikasi (RUN/CALC); 2 dilewati karena butuh VRF.
+Last test summary: **90** use cases passed automatic verification out of 92 verifiable ones (RUN/CALC); 2 skipped because they need VRF.
 
-## Cara memakai
+## How to use
 
-1. Buka use case sesuai urutan: baca Tujuan, kerjakan Langkah sendiri, lalu bandingkan dengan Solusi.
-2. Untuk jenis RUN/CALC jalankan `make curriculum ID=NNN`: lab dikembalikan ke kondisi awal, solusi diterapkan, dan pemeriksaan otomatis dijalankan. Tanpa `ID` seluruh use case yang bisa diverifikasi dijalankan.
-3. Prasyarat lab: `make up` (bootcamp), `make ib-up` (InfiniBand), `make uc UC=1 A=up` (rail fabric).
-4. Atau pakai UI: `make ui` lalu tombol Kurikulum.
+1. Open the use cases in order: read the Goal, work through the Steps yourself, then compare with the Solution.
+2. For RUN/CALC types run `make curriculum ID=NNN`: the lab is reset, the solution is applied and the automatic checks run. Without `ID` every verifiable use case runs.
+3. Lab prerequisites: `make up` (bootcamp), `make ib-up` (InfiniBand), `make uc UC=1 A=up` (rail fabric).
+4. Or use the UI: `make ui`, then open the Practice page.
 
-## Level 1 - Pemula
+## Level 1 - Beginner
 
-| # | Use case | Area | Jenis | Sumber | Status |
+| # | Use case | Area | Type | Source | Status |
 |---|---|---|---|---|---|
-| 001 | [Peta cluster NCP HGX: komponen dan jaringan](001-peta-cluster-ncp-hgx-komponen-dan-jaringan.md) | Arsitektur NCP | TEORI | Day 1 U2 (NCP HGX Overview) | - |
-| 002 | [GPU vs CPU dan use case AI, HPC, grafis](002-gpu-vs-cpu-dan-use-case-ai-hpc-grafis.md) | Fondasi GPU | TEORI | Day 1 U1 (Intro to GPU Computing) | - |
-| 003 | [Orientasi lab: siklus nv set, diff, apply](003-orientasi-lab-siklus-nv-set-diff-apply.md) | Cumulus / NVUE | RUN | Day 3 U3 (NVUE) | lulus |
-| 004 | [Port admin up/down dan tetangga LLDP](004-port-admin-up-down-dan-tetangga-lldp.md) | Cumulus / NVUE | RUN | Day 3 U4 (Interface), Day 3 U2 (LLDP) | lulus |
-| 005 | [Alamat IP, loopback, dan ping](005-alamat-ip-loopback-dan-ping.md) | Cumulus / NVUE | RUN | Day 3 U4 (Interface Configuration) | lulus |
-| 006 | [MTU dan ping jumbo dengan DF](006-mtu-dan-ping-jumbo-dengan-df.md) | Cumulus / NVUE | RUN | Day 3 U4 (link mtu) | lulus |
-| 007 | [nv config diff, detach, dan history](007-nv-config-diff-detach-dan-history.md) | Cumulus / NVUE | RUN | Day 3 U3 (nv config diff/history) | lulus |
-| 008 | [nv config patch dan replace dengan YAML](008-nv-config-patch-dan-replace-dengan-yaml.md) | Cumulus / NVUE | RUN | Day 4 lab guide Practice 1 (patch/replace) | lulus |
-| 009 | [Kondisi pabrik: nv config apply empty](009-kondisi-pabrik-nv-config-apply-empty.md) | Cumulus / NVUE | RUN | Day 4 lab guide Practice 1 | lulus |
-| 010 | [Membaca rute: tabel FRR vs kernel](010-membaca-rute-tabel-frr-vs-kernel.md) | Routing | RUN | Day 4 U10 (FRR Protocol Stack) | lulus |
-| 011 | [InfiniBand: identitas HCA dengan ibstat](011-infiniband-identitas-hca-dengan-ibstat.md) | InfiniBand | RUN | Day 2 U2 (ibstat), hands-on P1 | lulus |
-| 012 | [InfiniBand: inventaris dengan ibhosts dan ibswitches](012-infiniband-inventaris-dengan-ibhosts-dan-ibswitc.md) | InfiniBand | RUN | Day 2 hands-on P1-P2 | lulus |
-| 013 | [GUID, LID, dan GID: tiga alamat InfiniBand](013-guid-lid-dan-gid-tiga-alamat-infiniband.md) | InfiniBand | RUN | Day 2 U2 (GUID, LID, GID) | lulus |
-| 014 | [Storage AI: NFS, parallel file system, object](014-storage-ai-nfs-parallel-file-system-object.md) | Storage | TEORI | Day 1 U3 (Storage for AI) | - |
-| 015 | [Ukuran checkpoint dan waktu tulis](015-ukuran-checkpoint-dan-waktu-tulis.md) | Storage | CALC | Day 1 U3 (training workflow) | lulus |
-| 016 | [MIG: jumlah GPU instance maksimum per sistem](016-mig-jumlah-gpu-instance-maksimum-per-sistem.md) | MIG | CALC | Day 1 U4 (MIG) | lulus |
-| 017 | [Base Command Manager: head node, CMDaemon, image](017-base-command-manager-head-node-cmdaemon-image.md) | BCM | TEORI | Day 5 U1 (BCM Overview) | - |
-| 018 | [Kubernetes: node, pod, namespace, job](018-kubernetes-node-pod-namespace-job.md) | Kubernetes | TEORI | Day 5 U5.2 (Kubernetes Overview) | - |
-| 019 | [Slurm vs Kubernetes untuk beban kerja AI](019-slurm-vs-kubernetes-untuk-beban-kerja-ai.md) | Control plane | TEORI | Day 1 outline (K8s vs Slurm), Day 5 | - |
-| 020 | [Prinsip keamanan: zero trust dan isolasi control plane](020-prinsip-keamanan-zero-trust-dan-isolasi-control-.md) | Keamanan | TEORI | Day 1 U2 (zero trust), Day 2 U5 | - |
+| 001 | [NCP HGX cluster map: components and networks](001-ncp-hgx-cluster-map-components-and-networks.md) | NCP Architecture | THEORY | Day 1 U2 (NCP HGX Overview) | - |
+| 002 | [GPU vs CPU and the AI, HPC and graphics use cases](002-gpu-vs-cpu-and-the-ai-hpc-and-graphics-use-cases.md) | GPU Fundamentals | THEORY | Day 1 U1 (Intro to GPU Computing) | - |
+| 003 | [Lab orientation: the nv set, diff, apply cycle](003-lab-orientation-the-nv-set-diff-apply-cycle.md) | Cumulus / NVUE | RUN | Day 3 U3 (NVUE) | passed |
+| 004 | [Port admin up/down and LLDP neighbors](004-port-admin-up-down-and-lldp-neighbors.md) | Cumulus / NVUE | RUN | Day 3 U4 (Interface), Day 3 U2 (LLDP) | passed |
+| 005 | [IP addresses, loopback and ping](005-ip-addresses-loopback-and-ping.md) | Cumulus / NVUE | RUN | Day 3 U4 (Interface Configuration) | passed |
+| 006 | [MTU and jumbo ping with DF](006-mtu-and-jumbo-ping-with-df.md) | Cumulus / NVUE | RUN | Day 3 U4 (link mtu) | passed |
+| 007 | [nv config diff, detach and history](007-nv-config-diff-detach-and-history.md) | Cumulus / NVUE | RUN | Day 3 U3 (nv config diff/history) | passed |
+| 008 | [nv config patch and replace with YAML](008-nv-config-patch-and-replace-with-yaml.md) | Cumulus / NVUE | RUN | Day 4 lab guide Practice 1 (patch/replace) | passed |
+| 009 | [Factory state: nv config apply empty](009-factory-state-nv-config-apply-empty.md) | Cumulus / NVUE | RUN | Day 4 lab guide Practice 1 | passed |
+| 010 | [Reading routes: FRR table vs kernel](010-reading-routes-frr-table-vs-kernel.md) | Routing | RUN | Day 4 U10 (FRR Protocol Stack) | passed |
+| 011 | [InfiniBand: HCA identity with ibstat](011-infiniband-hca-identity-with-ibstat.md) | InfiniBand | RUN | Day 2 U2 (ibstat), hands-on P1 | passed |
+| 012 | [InfiniBand: inventory with ibhosts and ibswitches](012-infiniband-inventory-with-ibhosts-and-ibswitches.md) | InfiniBand | RUN | Day 2 hands-on P1-P2 | passed |
+| 013 | [GUID, LID and GID: the three InfiniBand addresses](013-guid-lid-and-gid-the-three-infiniband-addresses.md) | InfiniBand | RUN | Day 2 U2 (GUID, LID, GID) | passed |
+| 014 | [AI storage: NFS, parallel file system, object](014-ai-storage-nfs-parallel-file-system-object.md) | Storage | THEORY | Day 1 U3 (Storage for AI) | - |
+| 015 | [Checkpoint size and write time](015-checkpoint-size-and-write-time.md) | Storage | CALC | Day 1 U3 (training workflow) | passed |
+| 016 | [MIG: maximum GPU instances per system](016-mig-maximum-gpu-instances-per-system.md) | MIG | CALC | Day 1 U4 (MIG) | passed |
+| 017 | [Base Command Manager: head node, CMDaemon, image](017-base-command-manager-head-node-cmdaemon-image.md) | BCM | THEORY | Day 5 U1 (BCM Overview) | - |
+| 018 | [Kubernetes: node, pod, namespace, job](018-kubernetes-node-pod-namespace-job.md) | Kubernetes | THEORY | Day 5 U5.2 (Kubernetes Overview) | - |
+| 019 | [Slurm vs Kubernetes for AI workloads](019-slurm-vs-kubernetes-for-ai-workloads.md) | Control Plane | THEORY | Day 1 outline (K8s vs Slurm), Day 5 | - |
+| 020 | [Security principles: zero trust and control plane isolation](020-security-principles-zero-trust-and-control-plane.md) | Security | THEORY | Day 1 U2 (zero trust), Day 2 U5 | - |
 
-## Level 2 - Dasar
+## Level 2 - Basic
 
-| # | Use case | Area | Jenis | Sumber | Status |
+| # | Use case | Area | Type | Source | Status |
 |---|---|---|---|---|---|
-| 021 | [VLAN access port dan isolasi](021-vlan-access-port-dan-isolasi.md) | Layer 2 | RUN | Day 3 U5 (VLAN-aware bridge) | lulus |
-| 022 | [Trunk antar-switch dan native VLAN](022-trunk-antar-switch-dan-native-vlan.md) | Layer 2 | RUN | Day 3 U5 (trunk dan native VLAN) | lulus |
-| 023 | [STP: menentukan root bridge](023-stp-menentukan-root-bridge.md) | Layer 2 | RUN | Day 3 U7 (STP) | lulus |
-| 024 | [STP: port blocking memutus loop](024-stp-port-blocking-memutus-loop.md) | Layer 2 | RUN | Day 3 U7 (STP) | lulus |
-| 025 | [Bond LACP antar-leaf](025-bond-lacp-antar-leaf.md) | Layer 2 | RUN | Day 3 U6 (Bonds) | lulus |
-| 026 | [Failover anggota bond](026-failover-anggota-bond.md) | Layer 2 | RUN | Day 3 U6 (Bonds) | lulus |
-| 027 | [Salah konfigurasi: LACP di satu sisi, static di sisi lain](027-salah-konfigurasi-lacp-di-satu-sisi-static-di-si.md) | Layer 2 | RUN | Day 3 U6 (mode bond) | lulus |
-| 028 | [SVI dan routing antar-VLAN](028-svi-dan-routing-antar-vlan.md) | Layer 2/3 | RUN | Day 4 U9 (SVI) | lulus |
-| 029 | [VRR: gateway virtual dengan MAC bersama](029-vrr-gateway-virtual-dengan-mac-bersama.md) | Layer 2/3 | RUN | Day 4 U9 (VRR) | lulus |
-| 030 | [Tabel MAC bridge](030-tabel-mac-bridge.md) | Layer 2 | RUN | Day 3 U5 (bridge) | lulus |
-| 031 | [Link point-to-point /31](031-link-point-to-point-31.md) | Routing | RUN | Day 4 U9/U10 | lulus |
-| 032 | [BGP unnumbered: satu sesi pertama](032-bgp-unnumbered-satu-sesi-pertama.md) | BGP | RUN | Day 4 U13 (BGP Unnumbered) | lulus |
-| 033 | [BGP: mengiklankan loopback dan prefix](033-bgp-mengiklankan-loopback-dan-prefix.md) | BGP | RUN | Day 4 U13 | lulus |
-| 034 | [Rencana ASN dan router-id](034-rencana-asn-dan-router-id.md) | BGP | RUN | Day 4 U12 (BGP in the Data Center) | lulus |
-| 035 | [ECMP: dua jalur sama biaya](035-ecmp-dua-jalur-sama-biaya.md) | BGP | RUN | Day 4 U12 | lulus |
-| 036 | [InfiniBand: status link dengan iblinkinfo](036-infiniband-status-link-dengan-iblinkinfo.md) | InfiniBand | RUN | Day 2 hands-on P2 | lulus |
-| 037 | [InfiniBand: subnet manager master](037-infiniband-subnet-manager-master.md) | InfiniBand | RUN | Day 2 U2 dan hands-on P4 | lulus |
-| 038 | [InfiniBand: Linear Forwarding Table](038-infiniband-linear-forwarding-table.md) | InfiniBand | RUN | Day 2 U2 (LFT) dan hands-on P4 | lulus |
-| 039 | [InfiniBand: ibtracert, rail-local vs lintas-rail](039-infiniband-ibtracert-rail-local-vs-lintas-rail.md) | InfiniBand | RUN | Day 2 hands-on P5 | lulus |
-| 040 | [InfiniBand: counter port dengan perfquery](040-infiniband-counter-port-dengan-perfquery.md) | InfiniBand | RUN | Day 2 hands-on P2 | lulus |
-| 041 | [MIG: kombinasi profil yang valid](041-mig-kombinasi-profil-yang-valid.md) | MIG | CALC | Day 1 U4 (MIG profile) | lulus |
-| 042 | [Drill: nvidia-smi dan DCGM](042-drill-nvidia-smi-dan-dcgm.md) | GPU tools | DRILL | Day 1 outline (DCGM), Day 1 U4 | - |
-| 043 | [Drill: cmsh dasar (device dan category)](043-drill-cmsh-dasar-device-dan-category.md) | BCM | DRILL | Day 5 U2 dan hands-on P1 | - |
-| 044 | [Drill: container GPU dan NGC](044-drill-container-gpu-dan-ngc.md) | Container | DRILL | Day 1 outline (NGC, Docker) | - |
-| 045 | [Throughput teoritis InfiniBand dengan bandwidth factor](045-throughput-teoritis-infiniband-dengan-bandwidth-.md) | Performa | CALC | Day 5 Basic Performance Training | lulus |
+| 021 | [VLAN access port and isolation](021-vlan-access-port-and-isolation.md) | Layer 2 | RUN | Day 3 U5 (VLAN-aware bridge) | passed |
+| 022 | [Trunk between switches and the native VLAN](022-trunk-between-switches-and-the-native-vlan.md) | Layer 2 | RUN | Day 3 U5 (trunk and native VLAN) | passed |
+| 023 | [STP: choosing the root bridge](023-stp-choosing-the-root-bridge.md) | Layer 2 | RUN | Day 3 U7 (STP) | passed |
+| 024 | [STP: blocked ports break the loop](024-stp-blocked-ports-break-the-loop.md) | Layer 2 | RUN | Day 3 U7 (STP) | passed |
+| 025 | [LACP bond between the leaves](025-lacp-bond-between-the-leaves.md) | Layer 2 | RUN | Day 3 U6 (Bonds) | passed |
+| 026 | [Bond member failover](026-bond-member-failover.md) | Layer 2 | RUN | Day 3 U6 (Bonds) | passed |
+| 027 | [Misconfiguration: LACP on one side, static on the other](027-misconfiguration-lacp-on-one-side-static-on-the-.md) | Layer 2 | RUN | Day 3 U6 (mode bond) | passed |
+| 028 | [SVI and inter-VLAN routing](028-svi-and-inter-vlan-routing.md) | Layer 2/3 | RUN | Day 4 U9 (SVI) | passed |
+| 029 | [VRR: virtual gateway with a shared MAC](029-vrr-virtual-gateway-with-a-shared-mac.md) | Layer 2/3 | RUN | Day 4 U9 (VRR) | passed |
+| 030 | [Bridge MAC table](030-bridge-mac-table.md) | Layer 2 | RUN | Day 3 U5 (bridge) | passed |
+| 031 | [/31 point-to-point link](031-31-point-to-point-link.md) | Routing | RUN | Day 4 U9/U10 | passed |
+| 032 | [BGP unnumbered: the first session](032-bgp-unnumbered-the-first-session.md) | BGP | RUN | Day 4 U13 (BGP Unnumbered) | passed |
+| 033 | [BGP: advertising loopbacks and prefixes](033-bgp-advertising-loopbacks-and-prefixes.md) | BGP | RUN | Day 4 U13 | passed |
+| 034 | [ASN plan and router-id](034-asn-plan-and-router-id.md) | BGP | RUN | Day 4 U12 (BGP in the Data Center) | passed |
+| 035 | [ECMP: two equal-cost paths](035-ecmp-two-equal-cost-paths.md) | BGP | RUN | Day 4 U12 | passed |
+| 036 | [InfiniBand: link status with iblinkinfo](036-infiniband-link-status-with-iblinkinfo.md) | InfiniBand | RUN | Day 2 hands-on P2 | passed |
+| 037 | [InfiniBand: the master subnet manager](037-infiniband-the-master-subnet-manager.md) | InfiniBand | RUN | Day 2 U2 and hands-on P4 | passed |
+| 038 | [InfiniBand: the Linear Forwarding Table](038-infiniband-the-linear-forwarding-table.md) | InfiniBand | RUN | Day 2 U2 (LFT) and hands-on P4 | passed |
+| 039 | [InfiniBand: ibtracert, rail-local vs cross-rail](039-infiniband-ibtracert-rail-local-vs-cross-rail.md) | InfiniBand | RUN | Day 2 hands-on P5 | passed |
+| 040 | [InfiniBand: port counters with perfquery](040-infiniband-port-counters-with-perfquery.md) | InfiniBand | RUN | Day 2 hands-on P2 | passed |
+| 041 | [MIG: valid profile combinations](041-mig-valid-profile-combinations.md) | MIG | CALC | Day 1 U4 (MIG profile) | passed |
+| 042 | [Drill: nvidia-smi and DCGM](042-drill-nvidia-smi-and-dcgm.md) | GPU tools | DRILL | Day 1 outline (DCGM), Day 1 U4 | - |
+| 043 | [Drill: cmsh basics (device and category)](043-drill-cmsh-basics-device-and-category.md) | BCM | DRILL | Day 5 U2 and hands-on P1 | - |
+| 044 | [Drill: GPU containers and NGC](044-drill-gpu-containers-and-ngc.md) | Container | DRILL | Day 1 outline (NGC, Docker) | - |
+| 045 | [Theoretical InfiniBand throughput with the bandwidth factor](045-theoretical-infiniband-throughput-with-the-bandw.md) | Performance | CALC | Day 5 Basic Performance Training | passed |
 
-## Level 3 - Menengah
+## Level 3 - Intermediate
 
-| # | Use case | Area | Jenis | Sumber | Status |
+| # | Use case | Area | Type | Source | Status |
 |---|---|---|---|---|---|
-| 046 | [BGP peer-group](046-bgp-peer-group.md) | BGP | RUN | Day 4 U12 (peer-group) | lulus |
-| 047 | [Timer BGP: keepalive dan hold](047-timer-bgp-keepalive-dan-hold.md) | BGP | RUN | Day 4 U12 (timers) | lulus |
-| 048 | [BFD: deteksi kegagalan link cepat](048-bfd-deteksi-kegagalan-link-cepat.md) | BGP | RUN | Day 4 U12 (BFD) | lulus |
-| 049 | [Redistribute connected](049-redistribute-connected.md) | BGP | RUN | Day 4 U12 (redistribute) | lulus |
-| 050 | [BGP numbered neighbor dengan alamat IP](050-bgp-numbered-neighbor-dengan-alamat-ip.md) | BGP | RUN | Day 4 U11 (BGP Overview) | lulus |
-| 051 | [Mengapa spine tidak melihat loopback spine lain?](051-mengapa-spine-tidak-melihat-loopback-spine-lain.md) | BGP | RUN | Day 4 lab guide P5 (pertanyaan lanjutan) | lulus |
-| 052 | [Agregasi prefix](052-agregasi-prefix.md) | BGP | RUN | Day 4 U12 (agregasi) | lulus |
-| 053 | [VXLAN statis dengan head-end replication](053-vxlan-statis-dengan-head-end-replication.md) | VXLAN | RUN | Day 4 U14 (VXLAN) | lulus |
-| 054 | [EVPN L2 VNI end-to-end](054-evpn-l2-vni-end-to-end.md) | EVPN | RUN | Day 4 U15 (EVPN) | lulus |
-| 055 | [VLAN berbeda per leaf, VNI sama](055-vlan-berbeda-per-leaf-vni-sama.md) | EVPN | RUN | Day 4 lab guide P6 | lulus |
-| 056 | [Route type EVPN: Type-2 dan Type-3](056-route-type-evpn-type-2-dan-type-3.md) | EVPN | RUN | Day 4 U15 (route type) | lulus |
-| 057 | [Dua tenant dengan subnet yang sama (overlapping IP)](057-dua-tenant-dengan-subnet-yang-sama-overlapping-i.md) | Multi-tenant | RUN | Day 1 U2 (multi-tenancy), Day 4 U15 | lulus |
-| 058 | [MTU dan jumbo frame melewati VXLAN](058-mtu-dan-jumbo-frame-melewati-vxlan.md) | VXLAN | RUN | Day 4 U14 (overhead VXLAN) | lulus |
-| 059 | [Mengamati BUM flooding di VXLAN](059-mengamati-bum-flooding-di-vxlan.md) | VXLAN | RUN | Day 4 U14 | lulus |
-| 060 | [Rail fabric: BGP dan BFD siap](060-rail-fabric-bgp-dan-bfd-siap.md) | AI fabric | RUN | Day 1 U2 (rail-optimized), Day 2 U2 | lulus |
-| 061 | [Rail-local vs lintas-rail: jumlah hop](061-rail-local-vs-lintas-rail-jumlah-hop.md) | AI fabric | RUN | Day 1 U2 (8 rails) | lulus |
-| 062 | [Policy routing multi-NIC pada GPU server](062-policy-routing-multi-nic-pada-gpu-server.md) | AI fabric | RUN | Day 1 U2 (multi-NIC HGX) | lulus |
-| 063 | [Polarisasi ECMP pada elephant flow](063-polarisasi-ecmp-pada-elephant-flow.md) | AI fabric | RUN | Day 1 U2 (ECMP), lab AI | lulus |
-| 064 | [InfiniBand: link putus dan SM mengalihkan rute](064-infiniband-link-putus-dan-sm-mengalihkan-rute.md) | InfiniBand | RUN | Day 2 U2 (SM), ibsim | lulus |
-| 065 | [InfiniBand: routing engine updn](065-infiniband-routing-engine-updn.md) | InfiniBand | RUN | Day 2 U2 (routing engine) | lulus |
-| 066 | [InfiniBand: menemukan port bermasalah dari counter](066-infiniband-menemukan-port-bermasalah-dari-counte.md) | InfiniBand | RUN | Day 2 U3 (ibdiagnet counters) | lulus |
-| 067 | [InfiniBand: membandingkan snapshot topologi](067-infiniband-membandingkan-snapshot-topologi.md) | InfiniBand | RUN | Day 2 U4 (UFM topology compare) | lulus |
-| 068 | [Drill: alur debug fabric dengan ibdiagnet](068-drill-alur-debug-fabric-dengan-ibdiagnet.md) | InfiniBand | DRILL | Day 2 U3 (ibdiagnet) | - |
-| 069 | [Kapasitas fat tree dua tingkat](069-kapasitas-fat-tree-dua-tingkat.md) | Desain | CALC | Day 1 U2 (2K rail pod) | lulus |
-| 070 | [Menulis dan memvalidasi konfigurasi mig-parted](070-menulis-dan-memvalidasi-konfigurasi-mig-parted.md) | MIG | RUN | Day 1 U4 (mig-parted config) | lulus |
+| 046 | [BGP peer-group](046-bgp-peer-group.md) | BGP | RUN | Day 4 U12 (peer-group) | passed |
+| 047 | [BGP timers: keepalive and hold](047-bgp-timers-keepalive-and-hold.md) | BGP | RUN | Day 4 U12 (timers) | passed |
+| 048 | [BFD: fast link failure detection](048-bfd-fast-link-failure-detection.md) | BGP | RUN | Day 4 U12 (BFD) | passed |
+| 049 | [Redistribute connected](049-redistribute-connected.md) | BGP | RUN | Day 4 U12 (redistribute) | passed |
+| 050 | [BGP numbered neighbor with an IP address](050-bgp-numbered-neighbor-with-an-ip-address.md) | BGP | RUN | Day 4 U11 (BGP Overview) | passed |
+| 051 | [Why don't spines see each other's loopbacks?](051-why-don-t-spines-see-each-other-s-loopbacks.md) | BGP | RUN | Day 4 lab guide P5 (advanced question) | passed |
+| 052 | [Prefix aggregation](052-prefix-aggregation.md) | BGP | RUN | Day 4 U12 (aggregation) | passed |
+| 053 | [Static VXLAN with head-end replication](053-static-vxlan-with-head-end-replication.md) | VXLAN | RUN | Day 4 U14 (VXLAN) | passed |
+| 054 | [EVPN L2 VNI end to end](054-evpn-l2-vni-end-to-end.md) | EVPN | RUN | Day 4 U15 (EVPN) | passed |
+| 055 | [Different VLANs per leaf, same VNI](055-different-vlans-per-leaf-same-vni.md) | EVPN | RUN | Day 4 lab guide P6 | passed |
+| 056 | [EVPN route types: Type-2 and Type-3](056-evpn-route-types-type-2-and-type-3.md) | EVPN | RUN | Day 4 U15 (route type) | passed |
+| 057 | [Two tenants with the same subnet (overlapping IPs)](057-two-tenants-with-the-same-subnet-overlapping-ips.md) | Multi-tenant | RUN | Day 1 U2 (multi-tenancy), Day 4 U15 | passed |
+| 058 | [MTU and jumbo frames across VXLAN](058-mtu-and-jumbo-frames-across-vxlan.md) | VXLAN | RUN | Day 4 U14 (overhead VXLAN) | passed |
+| 059 | [Observing BUM flooding in VXLAN](059-observing-bum-flooding-in-vxlan.md) | VXLAN | RUN | Day 4 U14 | passed |
+| 060 | [Rail fabric: BGP and BFD ready](060-rail-fabric-bgp-and-bfd-ready.md) | AI fabric | RUN | Day 1 U2 (rail-optimized), Day 2 U2 | passed |
+| 061 | [Rail-local vs cross-rail: hop count](061-rail-local-vs-cross-rail-hop-count.md) | AI fabric | RUN | Day 1 U2 (8 rails) | passed |
+| 062 | [Policy routing on a multi-NIC GPU server](062-policy-routing-on-a-multi-nic-gpu-server.md) | AI fabric | RUN | Day 1 U2 (multi-NIC HGX) | passed |
+| 063 | [ECMP polarization with elephant flows](063-ecmp-polarization-with-elephant-flows.md) | AI fabric | RUN | Day 1 U2 (ECMP), AI lab | passed |
+| 064 | [InfiniBand: link failure and SM rerouting](064-infiniband-link-failure-and-sm-rerouting.md) | InfiniBand | RUN | Day 2 U2 (SM), ibsim | passed |
+| 065 | [InfiniBand: the updn routing engine](065-infiniband-the-updn-routing-engine.md) | InfiniBand | RUN | Day 2 U2 (routing engine) | passed |
+| 066 | [InfiniBand: finding a problem port from counters](066-infiniband-finding-a-problem-port-from-counters.md) | InfiniBand | RUN | Day 2 U3 (ibdiagnet counters) | passed |
+| 067 | [InfiniBand: comparing topology snapshots](067-infiniband-comparing-topology-snapshots.md) | InfiniBand | RUN | Day 2 U4 (UFM topology compare) | passed |
+| 068 | [Drill: the ibdiagnet fabric debug flow](068-drill-the-ibdiagnet-fabric-debug-flow.md) | InfiniBand | DRILL | Day 2 U3 (ibdiagnet) | - |
+| 069 | [Two-tier fat tree capacity](069-two-tier-fat-tree-capacity.md) | Design | CALC | Day 1 U2 (2K rail pod) | passed |
+| 070 | [Writing and validating a mig-parted configuration](070-writing-and-validating-a-mig-parted-configuratio.md) | MIG | RUN | Day 1 U4 (mig-parted config) | passed |
 
-## Level 4 - Lanjut
+## Level 4 - Advanced
 
-| # | Use case | Area | Jenis | Sumber | Status |
+| # | Use case | Area | Type | Source | Status |
 |---|---|---|---|---|---|
-| 071 | [UFM: arsitektur, fitur, dan HA](071-ufm-arsitektur-fitur-dan-ha.md) | InfiniBand | TEORI | Day 2 U4 (UFM) | - |
-| 072 | [UFM: traffic map, kesehatan, dan topology compare](072-ufm-traffic-map-kesehatan-dan-topology-compare.md) | InfiniBand | TEORI | Day 2 U4 (UFM dashboard) | - |
-| 073 | [PKEY: bit keanggotaan full dan limited](073-pkey-bit-keanggotaan-full-dan-limited.md) | Keamanan | CALC | Day 2 U5 (Partitions/PKEY) | lulus |
-| 074 | [Mengonfigurasi partisi tenant di OpenSM](074-mengonfigurasi-partisi-tenant-di-opensm.md) | Keamanan | RUN | Day 2 U5 (partitions.conf) | lulus |
-| 075 | [Skala referensi: 8 POD x 2K rail](075-skala-referensi-8-pod-x-2k-rail.md) | Desain | CALC | Day 1 U2 (16.384 GPU) | lulus |
-| 076 | [Failover uplink terukur dengan BFD](076-failover-uplink-terukur-dengan-bfd.md) | AI fabric | RUN | Day 4 U12 (BFD), UC1 | lulus |
-| 077 | [Kegagalan satu spine dan blast radius](077-kegagalan-satu-spine-dan-blast-radius.md) | AI fabric | RUN | UC1 | lulus |
-| 078 | [Kegagalan satu leaf rail: blast radius per rail](078-kegagalan-satu-leaf-rail-blast-radius-per-rail.md) | AI fabric | RUN | UC1 | lulus |
-| 079 | [Jumbo frame 9000 end-to-end di rail fabric](079-jumbo-frame-9000-end-to-end-di-rail-fabric.md) | AI fabric | RUN | Day 5 Performance (MTU) | lulus |
-| 080 | [Kebocoran tenant akibat salah konfigurasi port](080-kebocoran-tenant-akibat-salah-konfigurasi-port.md) | Multi-tenant | RUN | UC2 | lulus |
-| 081 | [EVPN ARP/ND suppression](081-evpn-arp-nd-suppression.md) | EVPN | RUN | Day 4 U15 | lulus |
-| 082 | [Symmetric routing: VRF dan L3 VNI](082-symmetric-routing-vrf-dan-l3-vni.md) | EVPN | RUNVRF | Day 4 U16-U17 | butuh VRF |
-| 083 | [Route Type-5 dan advertise prefix tenant](083-route-type-5-dan-advertise-prefix-tenant.md) | EVPN | RUNVRF | Day 4 U16 | butuh VRF |
-| 084 | [BCM: prioritas role node vs kategori vs overlay](084-bcm-prioritas-role-node-vs-kategori-vs-overlay.md) | BCM | CALC | Day 5 U2 (Roles, overlay) | lulus |
-| 085 | [Drill: monitoring BCM, trigger, dan action](085-drill-monitoring-bcm-trigger-dan-action.md) | BCM | DRILL | Day 5 U3 (Monitoring) | - |
-| 086 | [Drill: user LDAP internal dan eksternal](086-drill-user-ldap-internal-dan-eksternal.md) | BCM | DRILL | Day 5 U4 (User management) | - |
-| 087 | [Manifest Kubernetes: Pod 1 GPU dan quota namespace](087-manifest-kubernetes-pod-1-gpu-dan-quota-namespac.md) | Kubernetes | RUN | Day 5 U5.2 (namespace quota, GPU) | lulus |
-| 088 | [GPU Operator dan Network Operator](088-gpu-operator-dan-network-operator.md) | Kubernetes | TEORI | Day 5 U5.2 (GPU and Network Operator) | - |
-| 089 | [Drill: job GPU multi-node dengan Slurm](089-drill-job-gpu-multi-node-dengan-slurm.md) | Slurm | DRILL | Day 1 outline (Slurm), Day 5 | - |
-| 090 | [Drill: disiplin benchmark (NUMA, isolasi core, hugepages)](090-drill-disiplin-benchmark-numa-isolasi-core-hugep.md) | Performa | DRILL | Day 5 Basic Performance Training | - |
+| 071 | [UFM: architecture, features and HA](071-ufm-architecture-features-and-ha.md) | InfiniBand | THEORY | Day 2 U4 (UFM) | - |
+| 072 | [UFM: traffic map, health and topology compare](072-ufm-traffic-map-health-and-topology-compare.md) | InfiniBand | THEORY | Day 2 U4 (UFM dashboard) | - |
+| 073 | [PKEY: full and limited membership bit](073-pkey-full-and-limited-membership-bit.md) | Security | CALC | Day 2 U5 (Partitions/PKEY) | passed |
+| 074 | [Configuring tenant partitions in OpenSM](074-configuring-tenant-partitions-in-opensm.md) | Security | RUN | Day 2 U5 (partitions.conf) | passed |
+| 075 | [Reference scale: 8 PODs x 2K rail](075-reference-scale-8-pods-x-2k-rail.md) | Design | CALC | Day 1 U2 (16.384 GPU) | passed |
+| 076 | [Measured uplink failover with BFD](076-measured-uplink-failover-with-bfd.md) | AI fabric | RUN | Day 4 U12 (BFD), UC1 | passed |
+| 077 | [Single spine failure and blast radius](077-single-spine-failure-and-blast-radius.md) | AI fabric | RUN | UC1 | passed |
+| 078 | [Single rail-leaf failure: blast radius per rail](078-single-rail-leaf-failure-blast-radius-per-rail.md) | AI fabric | RUN | UC1 | passed |
+| 079 | [End-to-end 9000-byte jumbo frames in the rail fabric](079-end-to-end-9000-byte-jumbo-frames-in-the-rail-fa.md) | AI fabric | RUN | Day 5 Performance (MTU) | passed |
+| 080 | [Tenant leak caused by a misconfigured port](080-tenant-leak-caused-by-a-misconfigured-port.md) | Multi-tenant | RUN | UC2 | passed |
+| 081 | [EVPN ARP/ND suppression](081-evpn-arp-nd-suppression.md) | EVPN | RUN | Day 4 U15 | passed |
+| 082 | [Symmetric routing: VRF and L3 VNI](082-symmetric-routing-vrf-and-l3-vni.md) | EVPN | RUNVRF | Day 4 U16-U17 | needs VRF |
+| 083 | [Type-5 routes and tenant prefix advertisement](083-type-5-routes-and-tenant-prefix-advertisement.md) | EVPN | RUNVRF | Day 4 U16 | needs VRF |
+| 084 | [BCM: priority of node vs category vs overlay roles](084-bcm-priority-of-node-vs-category-vs-overlay-role.md) | BCM | CALC | Day 5 U2 (Roles, overlay) | passed |
+| 085 | [Drill: BCM monitoring, triggers and actions](085-drill-bcm-monitoring-triggers-and-actions.md) | BCM | DRILL | Day 5 U3 (Monitoring) | - |
+| 086 | [Drill: internal and external LDAP users](086-drill-internal-and-external-ldap-users.md) | BCM | DRILL | Day 5 U4 (User management) | - |
+| 087 | [Kubernetes manifest: a 1-GPU Pod and a namespace quota](087-kubernetes-manifest-a-1-gpu-pod-and-a-namespace-.md) | Kubernetes | RUN | Day 5 U5.2 (namespace quota, GPU) | passed |
+| 088 | [GPU Operator and Network Operator](088-gpu-operator-and-network-operator.md) | Kubernetes | THEORY | Day 5 U5.2 (GPU and Network Operator) | - |
+| 089 | [Drill: multi-node GPU job with Slurm](089-drill-multi-node-gpu-job-with-slurm.md) | Slurm | DRILL | Day 1 outline (Slurm), Day 5 | - |
+| 090 | [Drill: benchmark discipline (NUMA, core isolation, hugepages)](090-drill-benchmark-discipline-numa-core-isolation-h.md) | Performance | DRILL | Day 5 Basic Performance Training | - |
 
-## Level 5 - Pakar
+## Level 5 - Expert
 
-| # | Use case | Area | Jenis | Sumber | Status |
+| # | Use case | Area | Type | Source | Status |
 |---|---|---|---|---|---|
-| 091 | [Desain fabric 1.024 GPU: jumlah server, leaf, spine](091-desain-fabric-1-024-gpu-jumlah-server-leaf-spine.md) | Desain | CALC | Day 1 U2 (reference architecture) | lulus |
-| 092 | [Desain multi-tenant lintas lapisan](092-desain-multi-tenant-lintas-lapisan.md) | Desain | TEORI | Day 1 U2, Day 2 U5, Day 5 | - |
-| 093 | [Insiden: fabric lambat karena polarisasi ECMP](093-insiden-fabric-lambat-karena-polarisasi-ecmp.md) | Insiden | RUN | UC3 | lulus |
-| 094 | [Insiden: tenant bocor, deteksi dan perbaikan](094-insiden-tenant-bocor-deteksi-dan-perbaikan.md) | Insiden | RUN | UC2 | lulus |
-| 095 | [Insiden InfiniBand: link degradasi dan pengurasan (drain)](095-insiden-infiniband-link-degradasi-dan-pengurasan.md) | Insiden | RUN | Day 2 U3, U4 | lulus |
-| 096 | [Insiden: MTU tidak konsisten di jalur](096-insiden-mtu-tidak-konsisten-di-jalur.md) | Insiden | RUN | Day 5 Performance (MTU) | lulus |
-| 097 | [Capstone Ethernet: bangun rail fabric dari nol sampai lulus verifikasi](097-capstone-ethernet-bangun-rail-fabric-dari-nol-sa.md) | Capstone | RUN | Seluruh Day 3-4, Day 1 U2 | lulus |
-| 098 | [Capstone InfiniBand: runbook operasi harian](098-capstone-infiniband-runbook-operasi-harian.md) | Capstone | RUN | Day 2 seluruh | lulus |
-| 099 | [Capstone cluster: dari rak sampai job berjalan (checklist end-to-end)](099-capstone-cluster-dari-rak-sampai-job-berjalan-ch.md) | Capstone | TEORI | Seluruh Day 1-5 | - |
-| 100 | [Ujian akhir: 20 pertanyaan lintas topik](100-ujian-akhir-20-pertanyaan-lintas-topik.md) | Ujian | TEORI | Seluruh materi | - |
+| 091 | [Designing a 1,024-GPU fabric: servers, leaves, spines](091-designing-a-1-024-gpu-fabric-servers-leaves-spin.md) | Design | CALC | Day 1 U2 (reference architecture) | passed |
+| 092 | [Designing multi-tenancy across all layers](092-designing-multi-tenancy-across-all-layers.md) | Design | THEORY | Day 1 U2, Day 2 U5, Day 5 | - |
+| 093 | [Incident: slow fabric caused by ECMP polarization](093-incident-slow-fabric-caused-by-ecmp-polarization.md) | Incidents | RUN | UC3 | passed |
+| 094 | [Incident: tenant leak, detection and repair](094-incident-tenant-leak-detection-and-repair.md) | Incidents | RUN | UC2 | passed |
+| 095 | [InfiniBand incident: a degraded link and draining it](095-infiniband-incident-a-degraded-link-and-draining.md) | Incidents | RUN | Day 2 U3, U4 | passed |
+| 096 | [Incident: inconsistent MTU along the path](096-incident-inconsistent-mtu-along-the-path.md) | Incidents | RUN | Day 5 Performance (MTU) | passed |
+| 097 | [Ethernet capstone: build the rail fabric from scratch until verification passes](097-ethernet-capstone-build-the-rail-fabric-from-scr.md) | Capstone | RUN | All Day 3-4, Day 1 U2 | passed |
+| 098 | [InfiniBand capstone: the daily operations runbook](098-infiniband-capstone-the-daily-operations-runbook.md) | Capstone | RUN | Day 2 all | passed |
+| 099 | [Cluster capstone: from rack to a running job (end-to-end checklist)](099-cluster-capstone-from-rack-to-a-running-job-end-.md) | Capstone | THEORY | All Day 1-5 | - |
+| 100 | [Final exam: 20 questions across all topics](100-final-exam-20-questions-across-all-topics.md) | Exam | THEORY | All material | - |
 
-## Level 6 - Spesialis
+## Level 6 - Specialist
 
-| # | Use case | Area | Jenis | Sumber | Status |
+| # | Use case | Area | Type | Source | Status |
 |---|---|---|---|---|---|
-| 101 | [Probabilitas marking ECN (RED)](101-probabilitas-marking-ecn-red.md) | Kongesti & lossless | CALC | Day 3 (QoS/RoCE), Day 1 U2 | lulus |
-| 102 | [Kongesti tanpa ECN: paket terbuang](102-kongesti-tanpa-ecn-paket-terbuang.md) | Kongesti & lossless | RUN | Day 3 (QoS/RoCE), lab ECN | lulus |
-| 103 | [ECN aktif: marking menggantikan drop](103-ecn-aktif-marking-menggantikan-drop.md) | Kongesti & lossless | RUN | Day 3 (QoS/RoCE), lab ECN | lulus |
-| 104 | [Tuning ambang ECN: rendah vs tinggi](104-tuning-ambang-ecn-rendah-vs-tinggi.md) | Kongesti & lossless | RUN | Day 3 (QoS/RoCE), tuning | lulus |
-| 105 | [Menghitung headroom PFC](105-menghitung-headroom-pfc.md) | Kongesti & lossless | CALC | Day 1 U2, Day 3 (PFC) | lulus |
-| 106 | [Drill konfigurasi RoCE: PFC + ECN di Cumulus](106-drill-konfigurasi-roce-pfc-ecn-di-cumulus.md) | Kongesti & lossless | DRILL | Day 3 (QoS/RoCE) | - |
-| 107 | [PFC: lossless vs lossy (model)](107-pfc-lossless-vs-lossy-model.md) | Kongesti & lossless | RUN | Day 3 (PFC), model | lulus |
-| 108 | [Head-of-line blocking karena PFC (model)](108-head-of-line-blocking-karena-pfc-model.md) | Kongesti & lossless | RUN | Day 3 (PFC), model | lulus |
-| 109 | [DCQCN konvergen ke pembagian adil (model)](109-dcqcn-konvergen-ke-pembagian-adil-model.md) | Kongesti & lossless | RUN | Day 3 (RoCE/DCQCN), model | lulus |
-| 110 | [Ambang ECN menentukan kedalaman antrean (model)](110-ambang-ecn-menentukan-kedalaman-antrean-model.md) | Kongesti & lossless | RUN | Day 3 (RoCE/DCQCN), tuning | lulus |
-| 111 | [Merancang jaringan lossless: ECN, PFC, atau routing adaptif?](111-merancang-jaringan-lossless-ecn-pfc-atau-routing.md) | Kongesti & lossless | TEORI | Day 3, Day 1 U2 | - |
-| 112 | [All-reduce ring 4 node di atas fabric](112-all-reduce-ring-4-node-di-atas-fabric.md) | Komputasi terdistribusi | RUN | Day 1 U1-U2 (collective), lab compute | lulus |
-| 113 | [Bottleneck satu link memperlambat seluruh all-reduce](113-bottleneck-satu-link-memperlambat-seluruh-all-re.md) | Komputasi terdistribusi | RUN | Day 1 U2 (collective), performa | lulus |
-| 114 | [All-reduce selamat dari kegagalan uplink](114-all-reduce-selamat-dari-kegagalan-uplink.md) | Komputasi terdistribusi | RUN | Day 4 (BGP ECMP), UC1 | lulus |
-| 115 | [algbw dan busbw all-reduce NCCL](115-algbw-dan-busbw-all-reduce-nccl.md) | Komputasi terdistribusi | CALC | Day 1 U1-U2 (NCCL) | lulus |
-| 116 | [Drill benchmark compute: nccl-tests, ib_write_bw, dcgmi](116-drill-benchmark-compute-nccl-tests-ib-write-bw-d.md) | Komputasi terdistribusi | DRILL | Day 1 U1, Day 2 hands-on, performa | - |
+| 101 | [ECN (RED) marking probability](101-ecn-red-marking-probability.md) | Congestion & lossless | CALC | Day 3 (QoS/RoCE), Day 1 U2 | passed |
+| 102 | [Congestion without ECN: packets are dropped](102-congestion-without-ecn-packets-are-dropped.md) | Congestion & lossless | RUN | Day 3 (QoS/RoCE), lab ECN | passed |
+| 103 | [ECN enabled: marking replaces drops](103-ecn-enabled-marking-replaces-drops.md) | Congestion & lossless | RUN | Day 3 (QoS/RoCE), lab ECN | passed |
+| 104 | [Tuning ECN thresholds: low vs high](104-tuning-ecn-thresholds-low-vs-high.md) | Congestion & lossless | RUN | Day 3 (QoS/RoCE), tuning | passed |
+| 105 | [Computing PFC headroom](105-computing-pfc-headroom.md) | Congestion & lossless | CALC | Day 1 U2, Day 3 (PFC) | passed |
+| 106 | [RoCE configuration drill: PFC + ECN on Cumulus](106-roce-configuration-drill-pfc-ecn-on-cumulus.md) | Congestion & lossless | DRILL | Day 3 (QoS/RoCE) | - |
+| 107 | [PFC: lossless vs lossy (model)](107-pfc-lossless-vs-lossy-model.md) | Congestion & lossless | RUN | Day 3 (PFC), model | passed |
+| 108 | [Head-of-line blocking caused by PFC (model)](108-head-of-line-blocking-caused-by-pfc-model.md) | Congestion & lossless | RUN | Day 3 (PFC), model | passed |
+| 109 | [DCQCN converges to a fair share (model)](109-dcqcn-converges-to-a-fair-share-model.md) | Congestion & lossless | RUN | Day 3 (RoCE/DCQCN), model | passed |
+| 110 | [ECN thresholds set the queue depth (model)](110-ecn-thresholds-set-the-queue-depth-model.md) | Congestion & lossless | RUN | Day 3 (RoCE/DCQCN), tuning | passed |
+| 111 | [Designing a lossless network: ECN, PFC or adaptive routing?](111-designing-a-lossless-network-ecn-pfc-or-adaptive.md) | Congestion & lossless | THEORY | Day 3, Day 1 U2 | - |
+| 112 | [4-node ring all-reduce over the fabric](112-4-node-ring-all-reduce-over-the-fabric.md) | Distributed compute | RUN | Day 1 U1-U2 (collective), lab compute | passed |
+| 113 | [One slow link slows the whole all-reduce](113-one-slow-link-slows-the-whole-all-reduce.md) | Distributed compute | RUN | Day 1 U2 (collective), performa | passed |
+| 114 | [All-reduce survives an uplink failure](114-all-reduce-survives-an-uplink-failure.md) | Distributed compute | RUN | Day 4 (BGP ECMP), UC1 | passed |
+| 115 | [NCCL all-reduce algbw and busbw](115-nccl-all-reduce-algbw-and-busbw.md) | Distributed compute | CALC | Day 1 U1-U2 (NCCL) | passed |
+| 116 | [Compute benchmark drill: nccl-tests, ib_write_bw, dcgmi](116-compute-benchmark-drill-nccl-tests-ib-write-bw-d.md) | Distributed compute | DRILL | Day 1 U1, Day 2 hands-on, performa | - |
 
-## Per area
+## By area
 
 | Area | Use case |
 |---|---|
-| Arsitektur NCP | 001 |
-| Fondasi GPU | 002 |
+| NCP Architecture | 001 |
+| GPU Fundamentals | 002 |
 | Cumulus / NVUE | 003, 004, 005, 006, 007, 008, 009 |
 | Routing | 010, 031 |
 | InfiniBand | 011, 012, 013, 036, 037, 038, 039, 040, 064, 065, 066, 067, 068, 071, 072 |
@@ -178,22 +178,22 @@ Ringkasan uji terakhir: **90** use case lulus verifikasi otomatis dari 92 yang b
 | MIG | 016, 041, 070 |
 | BCM | 017, 043, 084, 085, 086 |
 | Kubernetes | 018, 087, 088 |
-| Control plane | 019 |
-| Keamanan | 020, 073, 074 |
+| Control Plane | 019 |
+| Security | 020, 073, 074 |
 | Layer 2 | 021, 022, 023, 024, 025, 026, 027, 030 |
 | Layer 2/3 | 028, 029 |
 | BGP | 032, 033, 034, 035, 046, 047, 048, 049, 050, 051, 052 |
 | GPU tools | 042 |
 | Container | 044 |
-| Performa | 045, 090 |
+| Performance | 045, 090 |
 | VXLAN | 053, 058, 059 |
 | EVPN | 054, 055, 056, 081, 082, 083 |
 | Multi-tenant | 057, 080 |
 | AI fabric | 060, 061, 062, 063, 076, 077, 078, 079 |
-| Desain | 069, 075, 091, 092 |
+| Design | 069, 075, 091, 092 |
 | Slurm | 089 |
-| Insiden | 093, 094, 095, 096 |
+| Incidents | 093, 094, 095, 096 |
 | Capstone | 097, 098, 099 |
-| Ujian | 100 |
-| Kongesti & lossless | 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111 |
-| Komputasi terdistribusi | 112, 113, 114, 115, 116 |
+| Exam | 100 |
+| Congestion & lossless | 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111 |
+| Distributed compute | 112, 113, 114, 115, 116 |

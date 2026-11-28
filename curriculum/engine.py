@@ -11,7 +11,7 @@ Kinds:  RUN    executed in the lab and verified automatically
         RUNVRF like RUN but needs a kernel with VRF (not Docker Desktop): skipped when unsupported
         CALC   computed in Python and compared with the expected value
         DRILL  command drill with answer key (no GPU/BCM/K8s here, NOT executed)
-        TEORI  concept / design question with answer key (NOT executed)
+        THEORY  concept / design question with answer key (NOT executed)
 """
 import importlib
 import json
@@ -29,18 +29,15 @@ SWITCHES = ["leaf1", "leaf2", "spine3", "spine4"]
 HOSTS = ["host1", "host2", "host3", "host4"]
 PFX = {"": "clab-ncp-bootcamp-", "uc1": "clab-ncp-uc1-"}
 RESULTS_FILE = os.path.join(ROOT, "curriculum", "results.json")
-LEVELS = {1: "Pemula", 2: "Dasar", 3: "Menengah", 4: "Lanjut", 5: "Pakar", 6: "Spesialis"}
-from curriculum.api import EN, SPECS  # noqa: E402
+LEVELS = {1: "Beginner", 2: "Basic", 3: "Intermediate", 4: "Advanced", 5: "Expert", 6: "Specialist"}
+from curriculum.api import SPECS  # noqa: E402
 
 
 def load_specs():
     SPECS.clear()
-    for mod in ("level1", "level2", "level3", "level4", "level5", "level6", "en1", "en2", "en3", "en4", "en5", "en6"):
-        try:
-            importlib.import_module("curriculum." + mod) if ("curriculum." + mod) not in sys.modules else importlib.reload(sys.modules["curriculum." + mod])
-        except ModuleNotFoundError as exc:
-            if "curriculum.%s" % mod not in str(exc):
-                raise
+    for mod in ("level1", "level2", "level3", "level4", "level5", "level6"):
+        name = "curriculum." + mod
+        importlib.reload(sys.modules[name]) if name in sys.modules else importlib.import_module(name)
     SPECS.sort(key=lambda s: s["id"])
     return SPECS
 
@@ -157,7 +154,7 @@ def run_one(spec):
     log = []
     kind = spec["kind"]
     t0 = time.time()
-    if kind in ("DRILL", "TEORI"):
+    if kind in ("DRILL", "THEORY"):
         return {"status": "NOT_EXECUTED", "log": [], "secs": 0}
     if kind == "CALC":
         env = {k: getattr(math, k) for k in dir(math) if not k.startswith("_")}
@@ -199,12 +196,12 @@ def apply_one(spec):
     """Put the lab into the state the use case starts from / ends in (the 'solution'), without running checks."""
     kind, lab = spec["kind"], spec.get("lab", "bootcamp")
     if kind not in ("RUN", "RUNVRF"):
-        return "tidak ada lab untuk use case jenis %s" % kind
+        return "no lab for use cases of type %s" % kind
     if kind == "RUNVRF" and not vrf_supported():
-        return "kernel tidak mendukung VRF (Docker Desktop)"
+        return "the kernel does not support VRF (Docker Desktop)"
     if lab == "bootcamp":
         if not lab_up("clab-ncp-bootcamp-leaf1"):
-            return "lab bootcamp belum berjalan: make up"
+            return "bootcamp lab is not running: make up"
         err = prepare_bootcamp(spec)
         if err:
             return err
@@ -212,7 +209,7 @@ def apply_one(spec):
         if spec.get("fresh") or spec.get("ib_routing") or not lab_up("ncp-ibsim"):
             ib_fresh(spec.get("ib_routing"))
     elif lab == "uc1" and not lab_up("clab-ncp-uc1-leaf1"):
-        return "lab uc1 belum berjalan: make uc UC=1 A=up"
+        return "uc1 lab is not running: make uc UC=1 A=up"
     for node, cmd in spec.get("pre", []):
         dx(node, cmd, 120)
     if spec.get("wait"):
@@ -239,7 +236,7 @@ def select(args):
     specs = load_specs()
     if not args or args == ["all"]:
         return [s for s in specs if s["kind"] in ("RUN", "RUNVRF", "CALC")]
-    if args[0] in ("RUN", "RUNVRF", "CALC", "DRILL", "TEORI"):
+    if args[0] in ("RUN", "RUNVRF", "CALC", "DRILL", "THEORY"):
         return [s for s in specs if s["kind"] == args[0]]
     ids = set(int(a) for a in args)
     return [s for s in specs if s["id"] in ids]
@@ -250,68 +247,28 @@ def order_for_run(specs):
     return sorted(specs, key=lambda s: (rank.get(s.get("lab", "bootcamp"), 0) if s["kind"] in ("RUN", "RUNVRF") else -1, s["id"]))
 
 
-# ------------------------------------------------------------------ docs / i18n
-LEVELS_EN = {1: "Beginner", 2: "Basic", 3: "Intermediate", 4: "Advanced", 5: "Expert", 6: "Specialist"}
-AREA_EN = {"Arsitektur NCP": "NCP Architecture", "Fondasi GPU": "GPU Fundamentals", "Control plane": "Control Plane", "Keamanan": "Security", "Performa": "Performance",
-           "Desain": "Design", "Insiden": "Incidents", "Ujian": "Exam",
-           "Kongesti & lossless": "Congestion & lossless", "Komputasi terdistribusi": "Distributed compute"}
-SRC_EN = [("Seluruh", "All"), ("seluruh", "all"), ("pertanyaan lanjutan", "advanced question"), ("agregasi", "aggregation"), ("lab AI", "AI lab"), ("materi", "material"), ("Day 1 outline", "Day 1 outline")]
-KIND_TEXT = {
-    "id": {"RUN": "RUN, dijalankan di lab dan diverifikasi otomatis", "RUNVRF": "RUN-VRF, butuh kernel dengan VRF (OrbStack/Colima)", "CALC": "CALC, dihitung dan diverifikasi dengan Python",
-           "DRILL": "DRILL, latihan perintah dengan kunci jawaban (tidak dieksekusi)", "TEORI": "TEORI, konsep/desain dengan kunci jawaban (tidak dieksekusi)"},
-    "en": {"RUN": "RUN, executed in the lab and verified automatically", "RUNVRF": "RUN-VRF, needs a kernel with VRF (OrbStack/Colima)", "CALC": "CALC, computed and verified in Python",
-           "DRILL": "DRILL, command drill with answer key (not executed)", "TEORI": "THEORY, concept/design with answer key (not executed)"}}
-STATUS_TEXT = {
-    "id": {"PASS": "LULUS (diverifikasi otomatis)", "FAIL": "GAGAL pada uji terakhir", "SKIP_VRF": "dilewati: butuh kernel dengan VRF (bukan Docker Desktop)",
-           "NOT_EXECUTED": "tidak dieksekusi (tidak ada perangkat/kluster di laptop; kunci jawaban saja)", "NO_LAB": "lab belum berjalan", None: "belum diuji"},
-    "en": {"PASS": "PASSED (verified automatically)", "FAIL": "FAILED in the last run", "SKIP_VRF": "skipped: needs a kernel with VRF (not Docker Desktop)",
-           "NOT_EXECUTED": "not executed (no device/cluster on a laptop; answer key only)", "NO_LAB": "lab is not running", None: "not tested yet"}}
-LAB_NEED = {
-    "id": {"bootcamp": "`make up` (lab bootcamp berjalan)", "ib": "`make ib-up` (simulator InfiniBand berjalan)", "uc1": "`make uc UC=1 A=up` (fabric rail-optimized berjalan)", "model": "tidak perlu lab (model Python kecil)"},
-    "en": {"bootcamp": "`make up` (bootcamp lab running)", "ib": "`make ib-up` (InfiniBand simulator running)", "uc1": "`make uc UC=1 A=up` (rail-optimized fabric running)", "model": "no lab needed (small Python model)"}}
-LBL = {
-    "id": dict(level="Level", area="Area", src="Sumber materi", kind="Jenis", mins="Estimasi", minutes="menit", status="Status uji", goal="Tujuan", prereq="Prasyarat", steps="Langkah",
-               solution="Solusi", expr="Rumus/ekspresi yang diverifikasi", drill="Drill (kunci jawaban)", verify="Verifikasi otomatis", checks="Pemeriksaan", qa="Pertanyaan dan jawaban",
-               pre2="Docker Desktop berjalan; perintah `make` dari folder proyek", base="Konfigurasi dasar: labs/%s/solution/<node>.nv (contoh leaf1). Terapkan: %s",
-               title="Kurikulum 116 use case AI Infrastructure", howto="Cara memakai", types="Jenis use case (jujur tentang apa yang benar-benar dijalankan)", by_area="Per area"),
-    "en": dict(level="Level", area="Area", src="Source material", kind="Type", mins="Estimated time", minutes="min", status="Test status", goal="Goal", prereq="Prerequisites", steps="Steps",
-               solution="Solution", expr="Verified expression", drill="Drill (answer key)", verify="Automatic verification", checks="Checks", qa="Questions and answers",
-               pre2="Docker Desktop running; run `make` from the project folder", base="Base configuration: labs/%s/solution/<node>.nv (example: leaf1). Apply with: %s",
-               title="116 AI Infrastructure use cases", howto="How to use", types="Use case types (honest about what is really executed)", by_area="By area")}
+# ------------------------------------------------------------------ docs
+KIND_TEXT = {"RUN": "RUN, executed in the lab and verified automatically", "RUNVRF": "RUN-VRF, needs a kernel with VRF (OrbStack/Colima)", "CALC": "CALC, computed and verified in Python",
+             "DRILL": "DRILL, command drill with answer key (not executed)", "THEORY": "THEORY, concept/design with answer key (not executed)"}
+STATUS_TEXT = {"PASS": "PASSED (verified automatically)", "FAIL": "FAILED in the last run", "SKIP_VRF": "skipped: needs a kernel with VRF (not Docker Desktop)",
+               "NOT_EXECUTED": "not executed (no device/cluster on a laptop; answer key only)", "NO_LAB": "lab is not running", None: "not tested yet"}
+STATUS_SHORT = {"PASS": "passed", "FAIL": "failed", "SKIP_VRF": "needs VRF"}
+LAB_NEED = {"bootcamp": "`make up` (bootcamp lab running)", "ib": "`make ib-up` (InfiniBand simulator running)", "uc1": "`make uc UC=1 A=up` (rail-optimized fabric running)",
+            "model": "no lab needed (small Python model)"}
+LBL = dict(level="Level", area="Area", src="Source material", kind="Type", mins="Estimated time", minutes="min", status="Test status", goal="Goal", prereq="Prerequisites", steps="Steps",
+           solution="Solution", expr="Verified expression", drill="Drill (answer key)", verify="Automatic verification", checks="Checks", qa="Questions and answers",
+           pre2="Docker Desktop running; run `make` from the project folder", base="Base configuration: labs/%s/solution/<node>.nv (example: leaf1). Apply with: %s",
+           title="116 AI Infrastructure use cases", howto="How to use", types="Use case types (honest about what is really executed)", by_area="By area")
 
 
-def localize(s, lang):
-    """Return the spec in the requested language ('id' = as authored)."""
-    if lang != "en":
-        return s
-    o = dict(s)
-    ov = EN.get(s["id"], {})
-    for k in ("title", "goal", "steps", "solution", "src"):
-        if k in ov:
-            o[k] = ov[k]
-    if "qa" in ov:
-        o["qa"] = ov["qa"]
-    if "drill" in ov and s.get("drill"):
-        o["drill"] = [(c, e) for (c, _), e in zip(s["drill"], ov["drill"])]
-    if "checks" in ov:
-        o["checks"] = [(c[0], c[1], c[2], d) for c, d in zip(s.get("checks", []), ov["checks"])]
-    o["area"] = AREA_EN.get(s["area"], s["area"])
-    if "src" not in ov:
-        t = s["src"]
-        for a, b in SRC_EN:
-            t = t.replace(a, b)
-        o["src"] = t
-    return o
-
-
-def solution_text(s, lang="id"):
+def solution_text(s):
     out = []
     if s.get("solution"):
         out.append(s["solution"].rstrip())
     if s.get("base"):
         d = os.path.join(ROOT, "labs", s["base"])
         how = ("make uc UC=%s A=up" % s["base"][2]) if s["base"].startswith("uc") else ("make solve P=%s" % s["base"].split("-")[0][1:])
-        head = "# " + LBL[lang]["base"] % (s["base"], how)
+        head = "# " + LBL["base"] % (s["base"], how)
         try:
             body = "\n".join(read_nv(os.path.join(d, "solution", "leaf1.nv")))
         except OSError:
@@ -324,25 +281,24 @@ def solution_text(s, lang="id"):
     return "\n\n".join(out)
 
 
-def level_name(lvl, lang):
-    return (LEVELS_EN if lang == "en" else LEVELS)[lvl]
+def level_name(lvl):
+    return LEVELS[lvl]
 
 
-def doc_for(s0, results, lang="id"):
-    s = localize(s0, lang)
-    L_ = LBL[lang]
+def doc_for(s, results):
+    L_ = LBL
     r = results.get(str(s["id"]))
-    status = STATUS_TEXT[lang].get(r["status"] if r else None)
+    status = STATUS_TEXT.get(r["status"] if r else None)
     L = ["# UC-%03d: %s" % (s["id"], s["title"]), "", "| | |", "|---|---|",
-         "| %s | %d - %s |" % (L_["level"], s["level"], level_name(s["level"], lang)), "| %s | %s |" % (L_["area"], s["area"]),
-         "| %s | %s |" % (L_["src"], s["src"]), "| %s | %s |" % (L_["kind"], KIND_TEXT[lang][s["kind"]]),
+         "| %s | %d - %s |" % (L_["level"], s["level"], level_name(s["level"])), "| %s | %s |" % (L_["area"], s["area"]),
+         "| %s | %s |" % (L_["src"], s["src"]), "| %s | %s |" % (L_["kind"], KIND_TEXT[s["kind"]]),
          "| %s | %d %s |" % (L_["mins"], s.get("mins", 15), L_["minutes"]),
          "| %s | %s%s |" % (L_["status"], status, " (%s, %s s)" % (r["when"], r["secs"]) if r and r["status"] == "PASS" else ""), "",
          "## " + L_["goal"], "", s["goal"], ""]
     if s["kind"] in ("RUN", "RUNVRF"):
-        L += ["## " + L_["prereq"], "", "- " + LAB_NEED[lang][s.get("lab", "bootcamp")], "- " + L_["pre2"], ""]
+        L += ["## " + L_["prereq"], "", "- " + LAB_NEED[s.get("lab", "bootcamp")], "- " + L_["pre2"], ""]
     L += ["## " + L_["steps"], ""] + ["%d. %s" % (i, t) for i, t in enumerate(s["steps"], 1)] + [""]
-    sol = solution_text(s, lang)
+    sol = solution_text(s)
     if s["kind"] == "CALC":
         L += ["## " + L_["solution"], "", "%s: `%s` = **%s**" % (L_["expr"], s["calc"], s["expect"]), ""]
         if sol:
@@ -371,62 +327,51 @@ def slug(s):
 def gen():
     specs = load_specs()
     results = load_results()
-    base_out = os.path.join(ROOT, "labs", "curriculum")
-    os.makedirs(os.path.join(base_out, "en"), exist_ok=True)
-    for lang, out in (("id", base_out), ("en", os.path.join(base_out, "en"))):
-        for f in os.listdir(out):
-            if f.endswith(".md"):
-                os.remove(os.path.join(out, f))
-        files = {}
-        loc = [localize(s, lang) for s in specs]
-        for s in loc:
-            name = "%03d-%s.md" % (s["id"], slug(s["title"]))
-            files[s["id"]] = name
-            with open(os.path.join(out, name), "w") as fh:
-                fh.write(doc_for(next(x for x in specs if x["id"] == s["id"]), results, lang))
-        cnt = {}
-        for s in specs:
-            cnt[s["kind"]] = cnt.get(s["kind"], 0) + 1
-        passed = sum(1 for s in specs if results.get(str(s["id"]), {}).get("status") == "PASS")
-        L_ = LBL[lang]
-        total = cnt.get("RUN", 0) + cnt.get("RUNVRF", 0) + cnt.get("CALC", 0)
-        skipped = sum(1 for s in specs if results.get(str(s["id"]), {}).get("status") == "SKIP_VRF")
-        if lang == "id":
-            I = ["# " + L_["title"], "", "Belajar terstruktur dari pemula sampai pakar, mengikuti materi NCP HGX (Day 1-5) Anda. Urutan nomor = urutan belajar yang disarankan. English version: [en/README.md](en/README.md).", ""]
-        else:
-            I = ["# " + L_["title"], "", "Structured learning from beginner to expert, following your NCP HGX course material (Day 1-5). The numbering is the suggested study order. Bahasa Indonesia: [../README.md](../README.md).", ""]
-        I += ["**%s:**" % L_["types"], ""]
-        for k in ("RUN", "RUNVRF", "CALC", "DRILL", "TEORI"):
-            if cnt.get(k):
-                I.append("- **%s** (%d): %s" % (k if lang == "id" or k != "TEORI" else "THEORY", cnt[k], KIND_TEXT[lang][k].split(", ", 1)[1]))
-        I += ["", ("Ringkasan uji terakhir: **%d** use case lulus verifikasi otomatis dari %d yang bisa diverifikasi (RUN/CALC); %d dilewati karena butuh VRF." if lang == "id" else "Last test summary: **%d** use cases passed automatic verification out of %d verifiable ones (RUN/CALC); %d skipped because they need VRF.") % (passed, total, skipped), "",
-              "## " + L_["howto"], ""]
-        if lang == "id":
-            I += ["1. Buka use case sesuai urutan: baca Tujuan, kerjakan Langkah sendiri, lalu bandingkan dengan Solusi.",
-                  "2. Untuk jenis RUN/CALC jalankan `make curriculum ID=NNN`: lab dikembalikan ke kondisi awal, solusi diterapkan, dan pemeriksaan otomatis dijalankan. Tanpa `ID` seluruh use case yang bisa diverifikasi dijalankan.",
-                  "3. Prasyarat lab: `make up` (bootcamp), `make ib-up` (InfiniBand), `make uc UC=1 A=up` (rail fabric).", "4. Atau pakai UI: `make ui` lalu tombol Kurikulum.", ""]
-        else:
-            I += ["1. Open the use cases in order: read the Goal, work through the Steps yourself, then compare with the Solution.",
-                  "2. For RUN/CALC types run `make curriculum ID=NNN`: the lab is reset, the solution is applied and the automatic checks run. Without `ID` every verifiable use case runs.",
-                  "3. Lab prerequisites: `make up` (bootcamp), `make ib-up` (InfiniBand), `make uc UC=1 A=up` (rail fabric).", "4. Or use the UI: `make ui`, then the Curriculum button.", ""]
-        hdr = ("| # | Use case | Area | Type | Source | Status |" if lang == "en" else "| # | Use case | Area | Jenis | Sumber | Status |")
-        for lvl in range(1, 7):
-            I += ["## Level %d - %s" % (lvl, level_name(lvl, lang)), "", hdr, "|---|---|---|---|---|---|"]
-            for s in [x for x in loc if x["level"] == lvl]:
-                r = results.get(str(s["id"]))
-                names = ({"PASS": "passed", "FAIL": "failed", "SKIP_VRF": "needs VRF"} if lang == "en" else {"PASS": "lulus", "FAIL": "gagal", "SKIP_VRF": "butuh VRF"})
-                st = names.get(r["status"] if r else "", "not tested" if lang == "en" else "belum diuji")
-                if s["kind"] in ("DRILL", "TEORI"):
-                    st = "-"
-                I.append("| %03d | [%s](%s) | %s | %s | %s | %s |" % (s["id"], s["title"], files[s["id"]], s["area"], s["kind"], s["src"], st))
-            I.append("")
-        areas = {}
-        for s in loc:
-            areas.setdefault(s["area"], []).append(s["id"])
-        I += ["## " + L_["by_area"], "", "| Area | Use case |", "|---|---|"] + ["| %s | %s |" % (a, ", ".join("%03d" % i for i in ids)) for a, ids in areas.items()] + [""]
-        with open(os.path.join(out, "README.md"), "w") as fh:
-            fh.write("\n".join(I))
-    print("generated %d documents x 2 languages (id, en) + indexes in labs/curriculum/" % len(specs))
+    out = os.path.join(ROOT, "labs", "curriculum")
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        if f.endswith(".md"):
+            os.remove(os.path.join(out, f))
+    files = {}
+    for s in specs:
+        name = "%03d-%s.md" % (s["id"], slug(s["title"]))
+        files[s["id"]] = name
+        with open(os.path.join(out, name), "w") as fh:
+            fh.write(doc_for(s, results))
+    cnt = {}
+    for s in specs:
+        cnt[s["kind"]] = cnt.get(s["kind"], 0) + 1
+    passed = sum(1 for s in specs if results.get(str(s["id"]), {}).get("status") == "PASS")
+    total = cnt.get("RUN", 0) + cnt.get("RUNVRF", 0) + cnt.get("CALC", 0)
+    skipped = sum(1 for s in specs if results.get(str(s["id"]), {}).get("status") == "SKIP_VRF")
+    I = ["# " + LBL["title"], "",
+         "Structured learning from beginner to expert, following the NCP HGX course outline (Day 1-5). The numbering is the suggested study order. "
+         "The same use cases are taught in the web UI (`make ui`) together with theory units and quizzes.", "",
+         "**%s:**" % LBL["types"], ""]
+    for k in ("RUN", "RUNVRF", "CALC", "DRILL", "THEORY"):
+        if cnt.get(k):
+            I.append("- **%s** (%d): %s" % (k, cnt[k], KIND_TEXT[k].split(", ", 1)[1]))
+    I += ["", "Last test summary: **%d** use cases passed automatic verification out of %d verifiable ones (RUN/CALC); %d skipped because they need VRF." % (passed, total, skipped), "",
+          "## " + LBL["howto"], "",
+          "1. Open the use cases in order: read the Goal, work through the Steps yourself, then compare with the Solution.",
+          "2. For RUN/CALC types run `make curriculum ID=NNN`: the lab is reset, the solution is applied and the automatic checks run. Without `ID` every verifiable use case runs.",
+          "3. Lab prerequisites: `make up` (bootcamp), `make ib-up` (InfiniBand), `make uc UC=1 A=up` (rail fabric).", "4. Or use the UI: `make ui`, then open the Practice page.", ""]
+    for lvl in range(1, 7):
+        I += ["## Level %d - %s" % (lvl, level_name(lvl)), "", "| # | Use case | Area | Type | Source | Status |", "|---|---|---|---|---|---|"]
+        for s in [x for x in specs if x["level"] == lvl]:
+            r = results.get(str(s["id"]))
+            st = STATUS_SHORT.get(r["status"] if r else "", "not tested")
+            if s["kind"] in ("DRILL", "THEORY"):
+                st = "-"
+            I.append("| %03d | [%s](%s) | %s | %s | %s | %s |" % (s["id"], s["title"], files[s["id"]], s["area"], s["kind"], s["src"], st))
+        I.append("")
+    areas = {}
+    for s in specs:
+        areas.setdefault(s["area"], []).append(s["id"])
+    I += ["## " + LBL["by_area"], "", "| Area | Use case |", "|---|---|"] + ["| %s | %s |" % (a, ", ".join("%03d" % i for i in ids)) for a, ids in areas.items()] + [""]
+    with open(os.path.join(out, "README.md"), "w") as fh:
+        fh.write("\n".join(I))
+    print("generated %d documents + index in labs/curriculum/" % len(specs))
 
 
 def main():
@@ -440,7 +385,7 @@ def main():
     elif cmd == "apply":
         for s in select(sys.argv[2:]):
             err = apply_one(s)
-            print("UC-%03d %s: %s" % (s["id"], s["title"], err or "solusi diterapkan ke lab"))
+            print("UC-%03d %s: %s" % (s["id"], s["title"], err or "solution applied to the lab"))
     elif cmd == "run":
         specs = order_for_run(select(sys.argv[2:]))
         fails = 0

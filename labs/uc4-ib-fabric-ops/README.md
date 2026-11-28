@@ -1,26 +1,26 @@
-# UC4: Operasi fabric InfiniBand (failover SM dan troubleshooting)
+# UC4: InfiniBand fabric operations (SM failover and troubleshooting)
 
-**Skenario:** satu uplink leaf-spine putus. Apakah SM mengalihkan rute? Bagaimana menemukan link bermasalah dari counter? Memakai simulator `ibsim` + OpenSM ([labs/ib-sim](../ib-sim/README.md)).
+**Scenario:** one leaf-spine uplink goes down. Does the SM re-route? How do you find a faulty link from the counters? It uses the `ibsim` + OpenSM simulator ([labs/ib-sim](../ib-sim/README.md)).
 
-## Jalankan (butuh `make ib-up`)
+## Run (needs `make ib-up`)
 ```bash
-make uc UC=4 A=run       # distribusi LFT leaf01: berapa tujuan per port uplink
-make uc UC=4 A=break     # Unlink leaf01[21] + sweep SM; tampilkan jalur baru
-make uc UC=4 A=restore   # ReLink dan sweep
-make verify P=uc4        # seluruh skenario otomatis
+make uc UC=4 A=run       # the LFT distribution of leaf01: how many destinations per uplink port
+make uc UC=4 A=break     # Unlink leaf01[21] + an SM sweep; show the new paths
+make uc UC=4 A=restore   # ReLink and sweep
+make verify P=uc4        # the whole scenario, automatically
 ```
 
-## Eksperimen
-1. **Sebelum:** `A=run` -> sekitar `{21: 7, 22: 10, ...}` (tujuan remote terbagi ke dua uplink).
-2. **Putus:** `A=break` -> port 21 hilang, semua 17 tujuan lewat port 22; `ibtracert 5 8` kini melewati `spine02`.
-3. **Cari link bermasalah (drill):**
+## Experiments
+1. **Before:** `A=run` -> about `{21: 7, 22: 10, ...}` (the remote destinations are split across the two uplinks).
+2. **Break:** `A=break` -> port 21 disappears, all 17 destinations go through port 22; `ibtracert 5 8` now passes through `spine02`.
+3. **Find the faulty link (drill):**
    ```bash
    docker exec ncp-ibsim ibsim-cmd PerformanceSet '"leaf01"[1]' PortCounters.SymbolErrorCounter=5000
-   make ib-shell          # lalu: perfquery 2 1   (SymbolErrorCounter naik)
+   make ib-shell          # then: perfquery 2 1   (SymbolErrorCounter goes up)
    ```
-   Di cluster nyata counter seperti SymbolError, LinkDowned, dan XmitDiscards adalah petunjuk pertama kabel/transceiver buruk.
-4. **Routing engine:** jalankan ulang simulator dengan `docker rm -f ncp-ibsim; docker run -d --name ncp-ibsim -e IB_ROUTING=updn ncp-lab/ibsim` lalu bandingkan distribusi LFT dengan `ftree`.
-5. SM disapu ulang dengan `pkill -HUP opensm` di lab ini (sweep periodik dimatikan); di cluster nyata SM menerima trap dan menyapu otomatis.
+   On a real cluster, counters such as SymbolError, LinkDowned, and XmitDiscards are the first clue to a bad cable or transceiver.
+4. **Routing engine:** restart the simulator with `docker rm -f ncp-ibsim; docker run -d --name ncp-ibsim -e IB_ROUTING=updn ncp-lab/ibsim` and compare the LFT distribution with `ftree`.
+5. The SM is swept again with `pkill -HUP opensm` in this lab (the periodic sweep is turned off); on a real cluster the SM receives traps and sweeps automatically.
 
-## Batas
-Simulasi subnet management saja: tidak ada RDMA, penegakan PKEY, ibdiagnet, atau UFM.
+## Limits
+Subnet management simulation only: there is no RDMA, PKEY enforcement, ibdiagnet, or UFM.

@@ -1,41 +1,41 @@
-# Arsitektur dan keputusan desain
+# Architecture and design decisions
 
-## Dari NCP HGX ke laptop
+## From NCP HGX to a laptop
 
-Cluster NCP HGX H100 punya beberapa jaringan terpisah (outline kursus, Session 1):
+The NCP HGX H100 cluster has several separate networks (the course outline, Session 1):
 
-| Jaringan | Teknologi di cluster nyata | Di lab ini |
+| Network | Technology on a real cluster | In this lab |
 |---|---|---|
-| E-W compute fabric | InfiniBand (rail-optimized fat-tree, SM = UFM) | simulator `ibsim` + OpenSM (`labs/ib-sim`) |
-| Storage fabric | InfiniBand atau Ethernet | tidak disimulasikan terpisah; konsep sama dengan compute |
-| N-S in-band | Ethernet, switch Cumulus Linux, BGP unnumbered + EVPN-VXLAN | `bootcamp` (FRR + Linux + nv-lite) |
-| Out-of-band mgmt | Ethernet 1G | `eth0` milik containerlab |
-| Provisioning/kontrol | Base Command Manager, Slurm/K8s | hanya catatan ([study-map.md](study-map.md)) |
+| E-W compute fabric | InfiniBand (rail-optimized fat-tree, SM = UFM) | the `ibsim` + OpenSM simulator (`labs/ib-sim`) |
+| Storage fabric | InfiniBand or Ethernet | not simulated separately; the concept is the same as compute |
+| N-S in-band | Ethernet, Cumulus Linux switches, BGP unnumbered + EVPN-VXLAN | `bootcamp` (FRR + Linux + nv-lite) |
+| Out-of-band mgmt | 1G Ethernet | containerlab's `eth0` |
+| Provisioning/control | Base Command Manager, Slurm/K8s | notes only ([study-map.md](study-map.md)) |
 
-## Keputusan
+## Decisions
 
-### 1. FRR + Linux, bukan Cumulus VX
-Cumulus VX hanya x86 dan tidak lagi dapat diunduh sebagai image mandiri; laptop target adalah ARM. Cumulus sendiri adalah Linux + FRR, jadi perilaku BGP/EVPN/bridge/bond/VRR di lab ini adalah perilaku stack yang sama. Image FRR resmi tersedia multi-arch (termasuk arm64), sehingga tidak ada emulasi x86.
+### 1. FRR + Linux, not Cumulus VX
+Cumulus VX is x86 only and is no longer downloadable as a standalone image, while the target laptop is ARM. Cumulus itself is Linux + FRR, so the BGP/EVPN/bridge/bond/VRR behavior in this lab is the behavior of the same stack. The official FRR image is available multi-arch (including arm64), so there is no x86 emulation.
 
-### 2. Satu CLI belajar: nv-lite
-Materi dan ujian memakai sintaks NVUE. nv-lite menerjemahkan `nv set` ke Linux/FRR sehingga konfigurasi di `labs/*/solution/*.nv` memakai sintaks materi apa adanya (dan bisa Anda bandingkan dengan NVIDIA Air). Batasannya didokumentasikan di [nv-lite.md](nv-lite.md).
+### 2. One learning CLI: nv-lite
+The material and the exam use NVUE syntax. nv-lite translates `nv set` into Linux/FRR so that the configurations in `labs/*/solution/*.nv` use the material's syntax as-is (and you can compare them with NVIDIA Air). Its limits are documented in [nv-lite.md](nv-lite.md).
 
-### 3. eBGP everywhere dengan BGP unnumbered
-Spine berbagi satu ASN, setiap leaf ASN sendiri. Tanpa iBGP/route reflector, ECMP didapat dari `multipath-relax`, dan tidak ada alamat link yang perlu dikelola. Konsekuensi yang dipelajari di Practice 05: spine tidak saling melihat loopback (AS-path loop prevention); itu tidak masalah karena spine hanya transit.
+### 3. eBGP everywhere with BGP unnumbered
+The spines share one ASN and every leaf has its own. With no iBGP or route reflector, ECMP comes from `multipath-relax`, and there are no link addresses to manage. A consequence you learn in Practice 05: the spines do not see each other's loopbacks (AS-path loop prevention); that is fine because the spines only provide transit.
 
-### 4. EVPN dengan VNI lokal-bermakna
-VLAN bersifat lokal per leaf, VNI yang global (VLAN 10 di leaf1 dan VLAN 100 di leaf2 berbagi VNI 10). Routing antar-VNI memakai anycast gateway (VRR) dan L3 VNI per tenant VRF (symmetric IRB), sehingga leaf tidak perlu semua subnet.
+### 4. EVPN with locally meaningful VLANs
+A VLAN is local to each leaf and the VNI is global (VLAN 10 on leaf1 and VLAN 100 on leaf2 share VNI 10). Routing between VNIs uses an anycast gateway (VRR) and an L3 VNI per tenant VRF (symmetric IRB), so a leaf does not need every subnet.
 
 ### 5. Underlay MTU 9216, VXLAN 9166
-VXLAN menambah 50 byte; host jumbo 9000 muat dengan sisa.
+VXLAN adds 50 bytes; a 9000-byte jumbo host fits with room to spare.
 
-### 6. Container, bukan VM
-Empat switch + empat host berjalan dalam sekitar 120 MiB. Konsekuensinya: fitur yang butuh kernel khusus (VRF, rdma_rxe) bergantung pada VM Docker ([runtime.md](runtime.md)), dan `preflight` mendeteksinya.
+### 6. Containers, not VMs
+Four switches + four hosts run in about 120 MiB. The consequence: features that need a special kernel (VRF, rdma_rxe) depend on the Docker VM ([runtime.md](runtime.md)), and `preflight` detects them.
 
-### 7. Verifikasi otomatis berbasis keadaan
-`validation/verify.py` menunggu konvergensi lalu memeriksa fakta (sesi BGP Established, ECMP dua jalur, VNI mengenal VTEP remote, ping lintas VNI), bukan sekadar menjalankan perintah. Setiap praktik punya set cek sendiri.
+### 7. State-based automatic verification
+`validation/verify.py` waits for convergence and then checks facts (BGP sessions Established, two-path ECMP, the VNI learning the remote VTEP, ping across VNIs) rather than just running commands. Every practice has its own set of checks.
 
-## Hal yang sengaja tidak dilakukan
-- Tidak menyalin slide/lab guide NVIDIA; panduan ditulis ulang dan hanya merujuk nomor unit.
-- Tidak mengklaim PFC/ECN/DLB/RDMA tervalidasi. Itu butuh silikon dan NIC nyata (lihat bagian "Yang TIDAK divalidasi" di README).
-- Tidak memasukkan kredensial lab, sertifikat, atau kuis dari folder pelatihan.
+## What was deliberately not done
+- NVIDIA slides and lab guides are not copied; the guides are written from scratch and only refer to unit numbers.
+- PFC/ECN/DLB/RDMA are not claimed as validated. That needs real silicon and NICs (see the "What is NOT validated" section of the README).
+- No lab credentials, certificates, or quizzes from the training folder are included.

@@ -1,24 +1,24 @@
-# Lab InfiniBand: simulator subnet manager
+# InfiniBand lab: simulated subnet manager
 
-**Materi:** Day 2 Unit 1-5 dan hands-on (Practice 1-5). Simulator ini menjalankan **ibsim** (fabric palsu) + **OpenSM** + `infiniband-diags` dengan topologi fat-tree rail-optimized ala NCP: 4 server `dgx01-04` masing-masing 4 HCA (`mlx5_0..3`, satu HCA per rail ke satu leaf), 4 leaf, 2 spine, dan `ufm01` yang menjalankan SM.
+**Material:** Day 2 Units 1-5 and the hands-on exercises (Practices 1-5). This simulator runs **ibsim** (a fake fabric) + **OpenSM** + `infiniband-diags` with a rail-optimized fat-tree topology in the NCP style: 4 servers `dgx01-04` with 4 HCAs each (`mlx5_0..3`, one HCA per rail to one leaf), 4 leaves, 2 spines, and `ufm01`, which runs the SM.
 
 ```bash
-make ib-up                       # tunggu ~10 detik
-make ib-shell                    # shell sebagai "dgx01 mlx5_0"
+make ib-up                       # wait ~10 seconds
+make ib-shell                    # a shell as "dgx01 mlx5_0"
 make ib-shell NODE="dgx02 mlx5_1"
 make verify P=ib
 ```
-Di dalam shell, tool berjalan seolah-olah di node itu. Tanpa shell: `docker exec ncp-ibsim ibhost "dgx01 mlx5_0" ibstat`.
+Inside the shell the tools run as if they were on that node. Without a shell: `docker exec ncp-ibsim ibhost "dgx01 mlx5_0" ibstat`.
 
-## Latihan (setara hands-on materi)
-1. **Identifikasi** (P1): `ibstat` (LID, SM lid, state), `ibhosts`, `ibswitches`.
-2. **Physical/link** (P2): `iblinkinfo | head -20`, `ibportstate 2 1`, lalu `perfquery 2 1` (counter port 1 leaf01, LID 2).
-3. **Subnet manager** (P4): `sminfo`, `saquery -s`, `ibroute 2` (Linear Forwarding Table leaf01).
-4. **Routing dan topologi** (P5): `ibtracert 5 8` (jalur LID 5 ke LID 8: leaf -> spine -> leaf karena beda rail), bandingkan `ibtracert 5 12` (dgx02 mlx5_0 ada di leaf yang sama, tanpa spine; LID bisa dicek dengan `iblinkinfo`).
-5. **Routing engine:** `docker rm -f ncp-ibsim; docker run -d --name ncp-ibsim -e IB_ROUTING=updn ncp-lab/ibsim`, lalu bandingkan `ibroute`. Default: `ftree,updn`.
-6. **Partisi (PKEY):** edit `/etc/opensm/partitions.conf` di container (contoh tenant: `tenant_a=0x0002, ipoib : <portguid>=full, ...;`) lalu `pkill -HUP opensm`. Pelajari formatnya; penegakan PKEY **tidak** disimulasikan.
+## Exercises (equivalent to the material's hands-on)
+1. **Identification** (P1): `ibstat` (LID, SM lid, state), `ibhosts`, `ibswitches`.
+2. **Physical/link** (P2): `iblinkinfo | head -20`, `ibportstate 2 1`, then `perfquery 2 1` (the counters of port 1 on leaf01, LID 2).
+3. **Subnet manager** (P4): `sminfo`, `saquery -s`, `ibroute 2` (the Linear Forwarding Table of leaf01).
+4. **Routing and topology** (P5): `ibtracert 5 8` (the path from LID 5 to LID 8: leaf -> spine -> leaf because they are on different rails). Compare with `ibtracert 5 12` (dgx02 mlx5_0 is on the same leaf, so no spine; you can check the LIDs with `iblinkinfo`).
+5. **Routing engine:** `docker rm -f ncp-ibsim; docker run -d --name ncp-ibsim -e IB_ROUTING=updn ncp-lab/ibsim`, then compare `ibroute`. Default: `ftree,updn`.
+6. **Partitions (PKEY):** edit `/etc/opensm/partitions.conf` in the container (a tenant example: `tenant_a=0x0002, ipoib : <portguid>=full, ...;`) then `pkill -HUP opensm`. Learn the format; PKEY enforcement is **not** simulated.
 
-## Batasan simulator (jujur)
-- Ada: discovery, LID/GUID, forwarding table, counter dasar, failover logika SM.
-- Tidak ada: RDMA (`ib_write_bw/lat`), `ibping` antar-host (butuh server ping di HCA), `smpquery pkey`, kueri PKey tabel ke SA, `ibdiagnet`, UFM, kecepatan link nyata (ditampilkan 2.5 Gbps).
-- Kecepatan 100% simulasi; jangan gunakan hasil untuk sizing.
+## Simulator limits (honest)
+- Present: discovery, LID/GUID, forwarding tables, basic counters, SM failover logic.
+- Absent: RDMA (`ib_write_bw/lat`), `ibping` between hosts (it needs a ping server on the HCA), `smpquery pkey`, PKey table queries to the SA, `ibdiagnet`, UFM, and real link speeds (shown as 2.5 Gbps).
+- The speeds are 100% simulated; do not use the results for sizing.

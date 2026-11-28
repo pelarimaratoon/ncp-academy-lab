@@ -1,33 +1,33 @@
-# UC-054: EVPN L2 VNI end-to-end
+# UC-054: EVPN L2 VNI end to end
 
 | | |
 |---|---|
-| Level | 3 - Menengah |
+| Level | 3 - Intermediate |
 | Area | EVPN |
-| Sumber materi | Day 4 U15 (EVPN) |
-| Jenis | RUN, dijalankan di lab dan diverifikasi otomatis |
-| Estimasi | 25 menit |
-| Status uji | LULUS (diverifikasi otomatis) (2026-11-27 18:15, 22.5 s) |
+| Source material | Day 4 U15 (EVPN) |
+| Type | RUN, executed in the lab and verified automatically |
+| Estimated time | 25 min |
+| Test status | PASSED (verified automatically) (2026-11-27 18:15, 22.5 s) |
 
-## Tujuan
+## Goal
 
-Membangun L2 overlay dengan EVPN dan memeriksa VNI serta VTEP remote.
+Build an L2 overlay with EVPN and inspect the VNIs and remote VTEPs.
 
-## Prasyarat
+## Prerequisites
 
-- `make up` (lab bootcamp berjalan)
-- Docker Desktop berjalan; perintah `make` dari folder proyek
+- `make up` (bootcamp lab running)
+- Docker Desktop running; run `make` from the project folder
 
-## Langkah
+## Steps
 
 1. `make solve P=06`.
-2. `show evpn vni` di leaf1: VNI 10 dan 20 dengan satu remote VTEP.
+2. `show evpn vni` on leaf1: VNI 10 and 20 with one remote VTEP.
 3. Ping host1-host3.
 
-## Solusi
+## Solution
 
 ```bash
-# Konfigurasi dasar: labs/p06-vxlan-evpn/solution/<node>.nv (contoh leaf1). Terapkan: make solve P=06
+# Base configuration: labs/p06-vxlan-evpn/solution/<node>.nv (example: leaf1). Apply with: make solve P=06
 nv set system hostname leaf1
 nv set interface lo ip address 172.16.100.1/32
 nv set interface swp1-2
@@ -48,21 +48,21 @@ nv set vrf default router bgp neighbor swp1 address-family l2vpn-evpn enable on
 nv set vrf default router bgp neighbor swp2 address-family l2vpn-evpn enable on
 ```
 
-## Verifikasi otomatis
+## Automatic verification
 
 ```bash
 make curriculum ID=54
 ```
 
-Pemeriksaan:
+Checks:
 
-- VNI 10 L2 ada
-- VNI 20 L2 ada
-- host1 ke host3 lewat VNI 10
+- VNI 10 L2 exists
+- VNI 20 L2 exists
+- host1 to host3 over VNI 10
 
-## Pertanyaan dan jawaban
+## Questions and answers
 
-<details><summary>Apa bedanya dengan VXLAN statis?</summary>
+<details><summary>What is the difference from static VXLAN?</summary>
 
-VTEP dan MAC diiklankan lewat BGP EVPN (Type-3/Type-2); tidak ada daftar manual dan flood terbatas.
+VTEPs and MACs are advertised through BGP EVPN (Type-3/Type-2); there is no manual list and flooding is limited.
 </details>

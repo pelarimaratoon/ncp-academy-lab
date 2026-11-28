@@ -14,8 +14,12 @@ build: ## build the switch / host / ibsim images
 	docker build -q --target host   -t ncp-lab/host:latest   images/cumulus-lite
 	docker build -q -t ncp-lab/ibsim:latest images/ibsim
 
-test: ## unit tests for nv-lite (no Docker needed)
+test: ## unit tests: nv-lite, course content, UI server, markdown renderer (no Docker needed)
 	python3 -m unittest discover -s tests -v
+	@if command -v node >/dev/null 2>&1; then node tests/md_test.mjs; else echo "node not found: skipped tests/md_test.mjs (markdown renderer)"; fi
+
+content: ## validate the Academy course content (units, quizzes, glossary, commands, use-case coverage)
+	@python3 academy/loader.py
 
 up: ## deploy the bootcamp topology (2 leaf, 2 spine, 4 hosts)
 	@./scripts/lab.sh up
@@ -34,7 +38,7 @@ shell: ## bash on node N (make shell N=leaf1)
 vtysh: ## FRR shell on node N
 	@./scripts/lab.sh vtysh $(N)
 
-ui: ## open the web UI (live topology, editor, console) at http://127.0.0.1:8088
+ui: ## open NCP Academy (course, practice, live lab) at http://127.0.0.1:8088
 	@python3 ui/server.py
 
 uc: ## AI use cases: make uc UC=1 A=up   (UC 1-4, see labs/uc*/README.md)
@@ -59,4 +63,4 @@ ib-down: ## stop the InfiniBand simulator
 ib-shell: ## shell on a simulated DGX HCA (make ib-shell NODE="dgx02 mlx5_1")
 	@docker exec -it ncp-ibsim ibhost "$(or $(NODE),dgx01 mlx5_0)"
 
-.PHONY: curriculum curriculum-docs uc ui rdma-up rdma-test rdma-down help preflight build test up down status solve reset verify shell vtysh ib-up ib-down ib-shell
+.PHONY: content curriculum curriculum-docs uc ui rdma-up rdma-test rdma-down help preflight build test up down status solve reset verify shell vtysh ib-up ib-down ib-shell

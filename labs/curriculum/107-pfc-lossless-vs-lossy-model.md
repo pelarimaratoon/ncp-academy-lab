@@ -2,42 +2,42 @@
 
 | | |
 |---|---|
-| Level | 6 - Spesialis |
-| Area | Kongesti & lossless |
-| Sumber materi | Day 3 (PFC), model |
-| Jenis | RUN, dijalankan di lab dan diverifikasi otomatis |
-| Estimasi | 20 menit |
-| Status uji | LULUS (diverifikasi otomatis) (2026-11-27 20:46, 0.2 s) |
+| Level | 6 - Specialist |
+| Area | Congestion & lossless |
+| Source material | Day 3 (PFC), model |
+| Type | RUN, executed in the lab and verified automatically |
+| Estimated time | 20 min |
+| Test status | PASSED (verified automatically) (2026-11-27 20:46, 0.2 s) |
 
-## Tujuan
+## Goal
 
-Menunjukkan bahwa PFC mengubah overflow buffer menjadi pause sehingga tidak ada paket terbuang. Ini MODEL deterministik (laptop tidak punya NIC RoCE/DCB); hasilnya menunjukkan perilaku, bukan angka hardware.
+Show that PFC turns buffer overflow into pause so no packet is dropped. This is a deterministic MODEL (a laptop has no RoCE/DCB NIC); it shows the behaviour, not hardware numbers.
 
-## Prasyarat
+## Prerequisites
 
-- tidak perlu lab (model Python kecil)
-- Docker Desktop berjalan; perintah `make` dari folder proyek
+- no lab needed (small Python model)
+- Docker Desktop running; run `make` from the project folder
 
-## Langkah
+## Steps
 
-1. Jalankan `python3 validation/compute.py pfc-sim --pfc 0`: incast 150% menghasilkan ribuan drop.
-2. Jalankan `--pfc 1`: drop 0 dan ada pause event (XOFF/XON).
-3. Ubah ambang XOFF/XON di `pfc_sim()` untuk melihat efeknya.
+1. Run `python3 validation/compute.py pfc-sim --pfc 0`: a 150% incast produces thousands of drops.
+2. Run `--pfc 1`: 0 drops and pause events (XOFF/XON).
+3. Change the XOFF/XON thresholds in `pfc_sim()` to see the effect.
 
-## Verifikasi otomatis
+## Automatic verification
 
 ```bash
 make curriculum ID=107
 ```
 
-Pemeriksaan:
+Checks:
 
-- tanpa PFC: buffer overflow, drop > 0
-- dengan PFC: drop 0, ada pause event
+- without PFC: buffer overflow, drops > 0
+- with PFC: 0 drops, pause events present
 
-## Pertanyaan dan jawaban
+## Questions and answers
 
-<details><summary>Apa risiko PFC?</summary>
+<details><summary>What is the risk of PFC?</summary>
 
-Pause menyebar mundur (head-of-line blocking, PFC storm, deadlock); karena itu perlu watchdog dan ECN agar pause jarang terjadi.
+Pause spreads backwards (head-of-line blocking, PFC storm, deadlock); hence the watchdog and ECN so that pauses are rare.
 </details>

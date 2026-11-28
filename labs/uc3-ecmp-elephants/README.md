@@ -1,22 +1,22 @@
-# UC3: Polarisasi ECMP pada elephant flow
+# UC3: ECMP polarization on elephant flows
 
-**Skenario:** trafik training berupa sedikit aliran besar. Jika switch me-hash hanya berdasarkan IP sumber/tujuan (L3), 16 aliran antara dua server mendarat di **satu** uplink; jika me-hash 5-tuple (L4, port ikut), aliran tersebar. Lab mengukur byte per uplink leaf1.
+**Scenario:** training traffic consists of a few large flows. If the switch hashes only on source/destination IP (L3), 16 flows between two servers land on **one** uplink; if it hashes the 5-tuple (L4, ports included), the flows spread out. The lab measures the bytes per uplink on leaf1.
 
-## Jalankan (butuh `make up && make solve P=05`)
+## Run (needs `make up && make solve P=05`)
 ```bash
-make uc UC=3 A=run       # atau: make verify P=uc3
+make uc UC=3 A=run       # or: make verify P=uc3
 ```
-Contoh hasil terukur (4 detik, 16 aliran iperf3 host1 -> host3):
+Example measured result (4 seconds, 16 iperf3 flows host1 -> host3):
 
 | Hash policy | swp1 | swp2 |
 |---|---|---|
 | L3 (src/dst IP) | 0.0% | 100.0% |
 | L4 (5-tuple) | 49-65% | 35-51% |
 
-## Eksperimen
-1. Ubah jumlah aliran di `validation/usecases.py` (`flows=`): dengan 2 aliran, kemungkinan keduanya jatuh di jalur yang sama tinggi.
-2. Di leaf1: `sysctl net.ipv4.fib_multipath_hash_policy` (0 = L3, 1 = L4). nv-lite menyetelnya ke 1.
-3. Hubungkan dengan fitur produk AI fabric seperti flowlet/dynamic load balancing atau packet spraying: itu jawaban atas polarisasi ini.
+## Experiments
+1. Change the number of flows in `validation/usecases.py` (`flows=`): with 2 flows, the chance that both land on the same path is high.
+2. On leaf1: `sysctl net.ipv4.fib_multipath_hash_policy` (0 = L3, 1 = L4). nv-lite sets it to 1.
+3. Relate it to AI fabric product features such as flowlet/dynamic load balancing or packet spraying: they are the answer to this polarization.
 
-## Catatan MTU
-Link containerlab memberi host MTU 9500, lebih besar dari port switch (9216), sehingga TCP gagal (segmen terlalu besar dibuang). Skrip lab mengatur `eth2` ke 1500 (bootcamp) dan 9000 (UC1). Ini contoh nyata kegagalan akibat MTU tidak konsisten.
+## MTU note
+The containerlab link gives hosts an MTU of 9500, larger than the switch port (9216), so TCP fails (segments that are too large are dropped). The lab scripts set `eth2` to 1500 (bootcamp) and 9000 (UC1). This is a real example of a failure caused by an inconsistent MTU.

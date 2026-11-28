@@ -1,0 +1,53 @@
+{
+  "title": "NCP Academy",
+  "modules": [
+    {
+      "id": "d1",
+      "label": "Day 1",
+      "title": "GPU foundations and the NCP HGX architecture",
+      "level": 1,
+      "summary": "From the H100 GPU to the full NCP HGX cluster map: East-West and North-South networks, storage, security, MIG, and the basic GPU tools.",
+      "source": "NCP/Day 1"
+    },
+    {
+      "id": "d2",
+      "label": "Day 2",
+      "title": "InfiniBand: the East-West compute fabric",
+      "level": 2,
+      "summary": "InfiniBand architecture, the Subnet Manager, addressing and partitions, diagnosis with ibdiagnet, and UFM, followed by hands-on work with the OFED tools.",
+      "source": "NCP/Day 2"
+    },
+    {
+      "id": "d3",
+      "label": "Day 3",
+      "title": "Cumulus Linux and NVUE: Layer 2",
+      "level": 2,
+      "summary": "Cumulus Linux Ethernet switches: architecture, the NVUE configuration cycle, interfaces, the VLAN-aware bridge, bonds/LACP, STP, and MLAG.",
+      "source": "NCP/Day 3"
+    },
+    {
+      "id": "d4",
+      "label": "Day 4",
+      "title": "Layer 3 and overlays: BGP, VXLAN, EVPN",
+      "level": 3,
+      "summary": "SVI, VRR, VRF, FRR, BGP in the data center and BGP unnumbered, then VXLAN, EVPN, and symmetric routing.",
+      "source": "NCP/Day 4"
+    },
+    {
+      "id": "d5",
+      "label": "Day 5",
+      "title": "Base Command Manager, Kubernetes, and performance",
+      "level": 3,
+      "summary": "The cluster operations layer: Base Command Manager (nodes, images, monitoring, users), Kubernetes with the GPU and Network Operators, and the discipline of performance testing.",
+      "source": "NCP/Day 5"
+    },
+    {
+      "id": "x",
+      "label": "Deep dive",
+      "title": "AI networking deep dive (beyond the NCP slides)",
+      "level": 4,
+      "summary": "Topics that are not in the training slides but are needed to design and operate an AI fabric: lossless Ethernet, collectives/NCCL, rail design, resilience, multi-tenancy, and the capstone.",
+      "source": "Extension (not from the NCP slides)"
+    }
+  ]
+}

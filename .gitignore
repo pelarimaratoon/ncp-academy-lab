@@ -6,3 +6,6 @@ __pycache__/
 topologies/ui-*.clab.yml
 curriculum/__pycache__/
 .venv/
+
+# Local archive of the earlier Indonesian-language Academy (not for upload)
+archive-id/

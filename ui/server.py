@@ -22,9 +22,15 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from academy import loader as academy  # noqa: E402  (theory/quiz content, see academy/README.md)
+
 UI_DIR = os.path.join(ROOT, "ui")
+STATIC_DIR = os.path.join(UI_DIR, "static")
 TOPO_DIR = os.path.join(UI_DIR, "topologies")
 GEN_DIR = os.path.join(ROOT, "topologies")
+CTYPES = {".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json",
+          ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2"}
+IB_HOST_RE = re.compile(r"^[a-z0-9]{3,12}( mlx5_[0-9])?$")
 os.environ["PATH"] = os.pathsep.join([os.path.expanduser("~/.docker/bin"),
                                       "/Applications/Docker.app/Contents/Resources/bin", os.environ.get("PATH", "")])
 TOKEN = secrets.token_urlsafe(18)
@@ -194,28 +200,52 @@ def _ce():
     return engine
 
 
-def curriculum_list(lang="en"):
+def curriculum_list():
     ce = _ce()
     res = ce.load_results()
     items = []
-    for s0 in ce.SPECS:
-        s = ce.localize(s0, lang)
+    for s in ce.SPECS:
         items.append({"id": s["id"], "title": s["title"], "level": s["level"], "area": s["area"], "kind": s["kind"], "mins": s.get("mins", 15),
                       "lab": s.get("lab", "bootcamp") if s["kind"] in ("RUN", "RUNVRF") else "", "status": (res.get(str(s["id"])) or {}).get("status")})
-    return {"levels": {str(k): ce.level_name(k, lang) for k in ce.LEVELS}, "items": items}
+    return {"levels": {str(k): ce.level_name(k) for k in ce.LEVELS}, "items": items}
 
 
-def curriculum_item(uid, lang="en"):
+def curriculum_item(uid):
     ce = _ce()
-    for s0 in ce.SPECS:
-        if s0["id"] == uid:
-            s = ce.localize(s0, lang)
+    for s in ce.SPECS:
+        if s["id"] == uid:
             r = ce.load_results().get(str(uid)) or {}
             return {"id": s["id"], "title": s["title"], "level": s["level"], "area": s["area"], "src": s["src"], "kind": s["kind"], "mins": s.get("mins", 15),
-                    "goal": s["goal"], "steps": s["steps"], "solution": ce.solution_text(s, lang), "drill": s.get("drill", []), "qa": s.get("qa", []),
+                    "goal": s["goal"], "steps": s["steps"], "solution": ce.solution_text(s), "drill": s.get("drill", []), "qa": s.get("qa", []),
                     "checks": [c[3] for c in s.get("checks", [])], "lab": s.get("lab", "bootcamp"), "calc": s.get("calc", ""), "expect": s.get("expect", ""),
                     "status": r.get("status"), "when": r.get("when", ""), "secs": r.get("secs", "")}
     raise ValueError("no such use case")
+
+
+# ------------------------------------------------------------------ lab status (which Docker labs are up)
+def lab_status():
+    rc, txt = run(["docker", "ps", "--format", "{{.Names}}"], 10)
+    names = set(txt.split()) if rc == 0 else set()
+
+    def count(prefix, topo):
+        try:
+            total = len(load_topo(topo)["nodes"])
+        except (OSError, ValueError, KeyError):
+            total = 0
+        return {"running": sum(1 for n in names if n.startswith(prefix)), "total": total}
+
+    return {"docker": rc == 0, "bootcamp": count("clab-ncp-bootcamp-", "ncp-bootcamp"), "uc1": count("clab-ncp-uc1-", "ncp-uc1"),
+            "ib": {"running": 1 if "ncp-ibsim" in names else 0, "total": 1}}
+
+
+def static_file(rel):
+    """Return (bytes, content-type) for a file under ui/static, or None (no path traversal)."""
+    base = os.path.realpath(STATIC_DIR)
+    p = os.path.realpath(os.path.join(base, rel))
+    if not p.startswith(base + os.sep) or not os.path.isfile(p):
+        return None
+    with open(p, "rb") as fh:
+        return fh.read(), CTYPES.get(os.path.splitext(p)[1].lower(), "application/octet-stream")
 
 
 # ------------------------------------------------------------------ HTTP
@@ -245,17 +275,35 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self._host_ok():
             return self._send(403, {"error": "bad host"})
-        if u.path == "/i18n.js":
-            with open(os.path.join(UI_DIR, "i18n.js"), "rb") as fh:
-                return self._send(200, fh.read(), "application/javascript; charset=utf-8")
-        if u.path == "/":
-            with open(os.path.join(UI_DIR, "index.html"), "rb") as fh:
+        if u.path in ("/", "/legacy"):
+            with open(os.path.join(UI_DIR, "index.html" if u.path == "/" else "legacy.html"), "rb") as fh:
                 html = fh.read().replace(b"__TOKEN__", TOKEN.encode())
             return self._send(200, html, "text/html; charset=utf-8")
+        if u.path.startswith("/static/"):
+            hit = static_file(u.path[len("/static/"):])
+            return self._send(200, hit[0], hit[1]) if hit else self._send(404, {"error": "not found"})
         if not self._authed():
             return self._send(401, {"error": "token"})
         q = parse_qs(u.query)
         try:
+            if u.path == "/api/academy/course":
+                return self._send(200, academy.course())
+            if u.path == "/api/academy/unit":
+                return self._send(200, academy.unit(q["id"][0]))
+            if u.path == "/api/academy/quizbank":
+                return self._send(200, academy.quiz_bank())
+            if u.path == "/api/academy/glossary":
+                return self._send(200, academy.glossary())
+            if u.path == "/api/academy/commands":
+                return self._send(200, academy.commands())
+            if u.path == "/api/academy/search":
+                return self._send(200, academy.search_index())
+            if u.path == "/api/academy/guides":
+                return self._send(200, academy.guides())
+            if u.path == "/api/academy/guide":
+                return self._send(200, academy.guide(q["name"][0]))
+            if u.path == "/api/lab/status":
+                return self._send(200, lab_status())
             if u.path == "/api/topologies":
                 names = sorted(f[:-5] for f in os.listdir(TOPO_DIR) if f.endswith(".json"))
                 return self._send(200, {"names": names})
@@ -264,9 +312,9 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/status":
                 return self._send(200, status(load_topo(q["name"][0])))
             if u.path == "/api/curriculum":
-                return self._send(200, curriculum_list(q.get("lang", ["en"])[0]))
+                return self._send(200, curriculum_list())
             if u.path == "/api/uc":
-                return self._send(200, curriculum_item(int(q["id"][0]), q.get("lang", ["en"])[0]))
+                return self._send(200, curriculum_item(int(q["id"][0])))
             if u.path == "/api/job":
                 j = JOBS.get(q["id"][0])
                 return self._send(200 if j else 404, j or {"error": "no such job"})
@@ -283,6 +331,19 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/topology":
                 save_topo(body)
                 return self._send(200, {"ok": True})
+            if path == "/api/lab/ib":  # InfiniBand simulator: start / stop (same as make ib-up / ib-down)
+                if body.get("action") == "up":
+                    cmd = ["sh", "-c", "docker rm -f ncp-ibsim >/dev/null 2>&1; docker run -d --name ncp-ibsim ncp-lab/ibsim:latest >/dev/null && sleep 12 && echo 'ibsim ready'"]
+                    return self._send(200, {"job": start_job("ib-up", cmd)})
+                if body.get("action") == "down":
+                    return self._send(200, {"job": start_job("ib-down", ["sh", "-c", "docker rm -f ncp-ibsim"])})
+                raise ValueError("action must be up or down")
+            if path == "/api/ib/exec":  # one command on a simulated InfiniBand host, e.g. host="dgx01 mlx5_0"
+                host = str(body.get("host", ""))
+                if not IB_HOST_RE.match(host):
+                    raise ValueError("bad host (use e.g. 'dgx01 mlx5_0')")
+                rc, out = run(["docker", "exec", "ncp-ibsim", "ibhost", host, "sh", "-c", str(body["cmd"])], 30)
+                return self._send(200, {"rc": rc, "output": out[-65536:]})
             if path in ("/api/uc/run", "/api/uc/apply"):
                 uid = int(body["id"])
                 curriculum_item(uid)
@@ -315,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
                 if lab != "ncp-bootcamp":
                     raise ValueError("practices exist only for the ncp-bootcamp topology")
                 p = str(body.get("practice", ""))
-                if path != "/api/reset" and not re.fullmatch(r"[0-9]{2}b?|ib|uc[2-4]", p):
+                if path != "/api/reset" and not re.fullmatch(r"[0-9]{2}b?|ib|uc[1-4]", p):
                     raise ValueError("bad practice")
                 cmd = {"/api/solve": ["./scripts/lab.sh", "solve", p], "/api/reset": ["./scripts/lab.sh", "reset"],
                        "/api/verify": [sys.executable, "validation/verify.py", p]}[path]

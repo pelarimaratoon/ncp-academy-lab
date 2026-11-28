@@ -1,29 +1,29 @@
-# UC1: Fabric Ethernet rail-optimized untuk GPU server + failover
+# UC1: A rail-optimized Ethernet fabric for GPU servers + failover
 
-**Skenario:** 4 GPU server, masing-masing 4 NIC. NIC ke-N tiap server terhubung ke **leaf rail N**; semua leaf terhubung ke 2 spine. Pola ini dipakai cluster training agar trafik NCCL "rail-aligned" (NIC1 antar-server) cukup satu hop leaf, sedangkan lintas-rail melewati spine.
+**Scenario:** 4 GPU servers, each with 4 NICs. NIC N of every server connects to **rail leaf N**; every leaf connects to 2 spines. Training clusters use this pattern so that "rail-aligned" NCCL traffic (NIC1 between servers) takes just one leaf hop, while cross-rail traffic goes through a spine.
 
 ```
-        spine1            spine2            ASN 65000 (dipakai bersama)
+        spine1            spine2            ASN 65000 (shared)
      /  |   |  \       /  |   |  \
- leaf1 leaf2 leaf3 leaf4   (rail 1..4, ASN 65001-65004, BGP unnumbered + BFD)
+ leaf1 leaf2 leaf3 leaf4   (rails 1..4, ASN 65001-65004, BGP unnumbered + BFD)
    |     |     |     |
   gpuS eth1..eth4  -> 10.<rail>.<server>.1/31 (MTU 9000), leaf swpS = 10.<rail>.<server>.0/31
 ```
 
-## Jalankan
+## Run
 ```bash
-make uc UC=1 A=up        # deploy topologi baru (6 switch + 4 server), terapkan config, atur server
-make verify P=uc1        # cek otomatis + ukur failover
+make uc UC=1 A=up        # deploy the new topology (6 switches + 4 servers), apply the config, set up the servers
+make verify P=uc1        # automatic checks + measure the failover
 make uc UC=1 A=down
 ```
-Topologinya juga muncul di UI (`make ui`, pilih `ncp-uc1`).
+The topology also shows up in the UI (`make ui`, pick `ncp-uc1`).
 
-## Eksperimen
-1. **Rail-local vs lintas-rail:** `docker exec clab-ncp-uc1-gpu1 traceroute -n -s 10.1.1.1 10.1.2.1` (satu hop: leaf1) lalu `... 10.2.2.1` (leaf1, spine, leaf2). Setiap NIC punya tabel routing sendiri (`ip rule`), sehingga paket keluar dari NIC sesuai alamat sumbernya.
-2. **ECMP:** `docker exec -it clab-ncp-uc1-leaf1 vtysh -c "show ip route 10.2.2.0/31"` (dua next hop link-local, satu per spine).
-3. **Failover:** `python3 validation/usecases.py uc1-failover` mematikan uplink yang sedang dipakai saat ping tiap 50 ms berjalan, lalu melaporkan outage. Hasil uji: sekitar 100 ms (2 dari 400 paket).
-4. **Tanpa BFD:** hapus `bfd enable on` di salah satu leaf, apply, ulangi eksperimen 3: outage kini ditentukan timer BGP (hold 9 s di `frr defaults datacenter`).
+## Experiments
+1. **Rail-local vs cross-rail:** `docker exec clab-ncp-uc1-gpu1 traceroute -n -s 10.1.1.1 10.1.2.1` (one hop: leaf1), then `... 10.2.2.1` (leaf1, spine, leaf2). Every NIC has its own routing table (`ip rule`), so packets leave on the NIC that matches their source address.
+2. **ECMP:** `docker exec -it clab-ncp-uc1-leaf1 vtysh -c "show ip route 10.2.2.0/31"` (two link-local next hops, one per spine).
+3. **Failover:** `python3 validation/usecases.py uc1-failover` shuts down the uplink in use while a ping every 50 ms is running, then reports the outage. Test result: about 100 ms (2 of 400 packets).
+4. **Without BFD:** remove `bfd enable on` on one leaf, apply, and repeat experiment 3: the outage is now set by the BGP timers (hold 9 s under `frr defaults datacenter`).
 
-## Yang dipelajari
-- Kenapa AI fabric memakai eBGP + ECMP tanpa L2 stretch dan kenapa konvergensi sub-detik penting (job training berhenti saat collective macet).
-- Yang **tidak** divalidasi: PFC/ECN/DCQCN, kecepatan 400G, kebijakan hash ASIC (di sini hash kernel Linux).
+## What you learn
+- Why AI fabrics use eBGP + ECMP without L2 stretch, and why sub-second convergence matters (a training job stops when a collective stalls).
+- What is **not** validated: PFC/ECN/DCQCN, 400G speeds, and the ASIC hash policy (here it is the Linux kernel hash).

@@ -2,29 +2,29 @@
 
 | | |
 |---|---|
-| Level | 3 - Menengah |
+| Level | 3 - Intermediate |
 | Area | BGP |
-| Sumber materi | Day 4 U12 (peer-group) |
-| Jenis | RUN, dijalankan di lab dan diverifikasi otomatis |
-| Estimasi | 20 menit |
-| Status uji | LULUS (diverifikasi otomatis) (2026-11-27 18:13, 1.0 s) |
+| Source material | Day 4 U12 (peer-group) |
+| Type | RUN, executed in the lab and verified automatically |
+| Estimated time | 20 min |
+| Test status | PASSED (verified automatically) (2026-11-27 18:13, 1.0 s) |
 
-## Tujuan
+## Goal
 
-Menyatukan konfigurasi neighbor yang sama dalam satu peer-group (skala ke banyak spine).
+Group identical neighbor configuration into one peer-group (scales to many spines).
 
-## Prasyarat
+## Prerequisites
 
-- `make up` (lab bootcamp berjalan)
-- Docker Desktop berjalan; perintah `make` dari folder proyek
+- `make up` (bootcamp lab running)
+- Docker Desktop running; run `make` from the project folder
 
-## Langkah
+## Steps
 
-1. Di leaf1 buat `peer-group SPINE remote-as external`.
-2. Pasangkan swp1 dan swp2 ke grup: `neighbor swp1 peer-group SPINE`.
-3. Cek sesi dan `show running-config | include peer-group`.
+1. On leaf1 create `peer-group SPINE remote-as external`.
+2. Attach swp1 and swp2 to the group: `neighbor swp1 peer-group SPINE`.
+3. Check the sessions and `show running-config | include peer-group`.
 
-## Solusi
+## Solution
 
 ```bash
 # --- leaf1 ---
@@ -53,20 +53,20 @@ nv set vrf default router bgp neighbor swp1 remote-as external
 nv set vrf default router bgp address-family ipv4-unicast network 172.16.100.4/32
 ```
 
-## Verifikasi otomatis
+## Automatic verification
 
 ```bash
 make curriculum ID=46
 ```
 
-Pemeriksaan:
+Checks:
 
-- dua sesi Established via peer-group
-- konfigurasi memakai peer-group
+- two sessions Established through the peer-group
+- the configuration uses the peer-group
 
-## Pertanyaan dan jawaban
+## Questions and answers
 
-<details><summary>Apa keuntungan peer-group?</summary>
+<details><summary>What is the benefit of a peer-group?</summary>
 
-Satu tempat mengubah kebijakan/timer untuk semua neighbor sejenis; mengurangi kesalahan konfigurasi dan beban update.
+One place to change policy/timers for all similar neighbors; fewer configuration mistakes and less update load.
 </details>

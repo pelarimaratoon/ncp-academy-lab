@@ -2,35 +2,35 @@
 
 | | |
 |---|---|
-| Level | 1 - Pemula |
+| Level | 1 - Beginner |
 | Area | BCM |
-| Sumber materi | Day 5 U1 (BCM Overview) |
-| Jenis | TEORI, konsep/desain dengan kunci jawaban (tidak dieksekusi) |
-| Estimasi | 15 menit |
-| Status uji | belum diuji |
+| Source material | Day 5 U1 (BCM Overview) |
+| Type | THEORY, concept/design with answer key (not executed) |
+| Estimated time | 15 min |
+| Test status | not tested yet |
 
-## Tujuan
+## Goal
 
-Menjelaskan peran BCM dalam menyediakan dan mengelola cluster.
+Explain the role of BCM in provisioning and managing the cluster.
 
-## Langkah
+## Steps
 
-1. Gambar head node, compute node, CMDaemon, database, cmsh, Base View.
-2. Jelaskan alur provisioning node dari software image.
+1. Draw the head node, compute node, CMDaemon, database, cmsh, Base View.
+2. Explain how a node is provisioned from a software image.
 
-## Solusi
+## Solution
 
 ```bash
-Head node    : menjalankan CMDaemon utama dan database cluster (nama node, IP, MAC); LDAP pusat.
-Compute node : menjalankan CMDaemon ringan; berkomunikasi terenkripsi SSL dengan head node.
-Alat admin   : Base View (GUI) dan cmsh (shell manajemen).
-Software image: direktori berisi filesystem Linux lengkap = cetak biru isi node; node disinkronkan dengan image saat reboot.
-Kategori node: sekelompok node berbagi konfigurasi yang sama.
+Head node     : runs the main CMDaemon and the cluster database (node names, IPs, MACs); central LDAP.
+Compute node  : runs a lightweight CMDaemon; talks SSL-encrypted with the head node.
+Admin tools   : Base View (GUI) and cmsh (management shell).
+Software image: a directory holding a full Linux filesystem = blueprint of a node; nodes are synchronized with the image on reboot.
+Node category : a group of nodes sharing the same configuration.
 ```
 
-## Pertanyaan dan jawaban
+## Questions and answers
 
-<details><summary>Apa keuntungan software image + kategori?</summary>
+<details><summary>What is the benefit of software image + category?</summary>
 
-Perubahan sekali di image/kategori merambat ke banyak node dan mencegah server drift.
+One change in the image/category propagates to many nodes and prevents server drift.
 </details>

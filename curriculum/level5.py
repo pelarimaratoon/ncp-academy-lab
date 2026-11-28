@@ -1,4 +1,4 @@
-"""Level 5 - Pakar (091-100)."""
+"""Level 5 - Expert (091-100)."""
 import os
 
 from curriculum.api import U, H
@@ -8,120 +8,120 @@ B = "clab-ncp-bootcamp-"
 UC = "python3 %s/validation/usecases.py " % ROOT
 VER = "python3 %s/validation/verify.py " % ROOT
 
-U(id=91, level=5, area="Desain", src="Day 1 U2 (reference architecture)", kind="CALC", mins=30,
-  title="Desain fabric 1.024 GPU: jumlah server, leaf, spine",
-  goal="Menghitung kebutuhan compute fabric non-blocking untuk 1.024 GPU dengan switch 64 port.",
-  steps=["Server HGX = 8 GPU -> jumlah server.", "Setiap GPU 1 port; leaf 32 port bawah -> jumlah leaf.", "Non-blocking: leaf 32 uplink; spine 64 port -> jumlah spine."],
+U(id=91, level=5, area="Design", src="Day 1 U2 (reference architecture)", kind="CALC", mins=30,
+  title="Designing a 1,024-GPU fabric: servers, leaves, spines",
+  goal="Compute the requirements of a non-blocking compute fabric for 1,024 GPUs with 64-port switches.",
+  steps=["An HGX server = 8 GPUs -> number of servers.", "Every GPU uses 1 port; a leaf has 32 ports down -> number of leaves.", "Non-blocking: 32 uplinks per leaf; spine has 64 ports -> number of spines."],
   calc="[1024//8, 1024//32, 1024//32*32//64]", expect=[128, 32, 16],
-  solution="""server = 1024/8 = 128;  leaf = 1024/32 = 32;  spine = (32 leaf x 32 uplink)/64 port = 16
-Total port compute = 1024 + kabel leaf-spine 1024. Catat: desain rail-optimized memecah leaf per rail (8 rail), sehingga 32 leaf = 8 rail x 4 leaf per rail.""",
-  qa=[("Bagaimana jika oversubscription 2:1 diizinkan?", "Leaf 43 bawah : 21 atas; jumlah spine turun sekitar setengah tetapi collective lintas-rail bisa tersendat; hindari untuk training berskala besar.")])
+  solution="""servers = 1024/8 = 128;  leaves = 1024/32 = 32;  spines = (32 leaves x 32 uplinks)/64 ports = 16
+Total compute ports = 1024 + 1024 leaf-spine cables. Note: a rail-optimized design splits the leaves per rail (8 rails), so 32 leaves = 8 rails x 4 leaves per rail.""",
+  qa=[("What if 2:1 oversubscription is allowed?", "A leaf of 43 down : 21 up; the number of spines drops by about half but cross-rail collectives can stall; avoid it for large-scale training.")])
 
-U(id=92, level=5, area="Desain", src="Day 1 U2, Day 2 U5, Day 5", kind="TEORI", mins=45,
-  title="Desain multi-tenant lintas lapisan",
-  goal="Merancang isolasi tenant dari jaringan sampai orkestrasi dan menunjukkan titik kontrol tiap lapisan.",
-  steps=["Pilih mekanisme untuk compute fabric, tenant access, storage, orkestrasi, manajemen.", "Tuliskan siapa/apa yang menegakkan dan cara mengauditnya."],
-  solution="""Compute fabric (IB)  : PKEY per tenant (full/limited), M_Key untuk proteksi manajemen; SHARP multi-tenant.
-Tenant access (Eth)  : VNI per tenant (L2) dan VRF + L3 VNI (L3); BlueField-3 sebagai batas zero-trust.
-Storage               : segmentasi jaringan storage + kebijakan akses di sisi storage; BF3 mengoffload.
-Orkestrasi            : namespace Kubernetes + ResourceQuota + RBAC; Slurm partisi/akun.
-Manajemen             : control plane terisolasi dari compute; BCM RBAC, audit trail, LDAP.
-Audit                 : IaC sebagai sumber kebenaran, validasi otomatis (seperti make verify), topology compare, log.""",
-  qa=[("Titik kegagalan isolasi paling umum?", "Salah konfigurasi manual (port di VLAN/VNI salah, PKEY salah) dan jalur manajemen yang tidak terpisah."), ("Bagaimana membuktikan isolasi ke auditor?", "Uji negatif otomatis (tenant A tidak mencapai B) di tiap lapisan, dijalankan berkala dan dilampirkan sebagai bukti.")])
+U(id=92, level=5, area="Design", src="Day 1 U2, Day 2 U5, Day 5", kind="THEORY", mins=45,
+  title="Designing multi-tenancy across all layers",
+  goal="Design tenant isolation from the network to the orchestration and show the control point of each layer.",
+  steps=["Pick the mechanism for the compute fabric, tenant access, storage, orchestration and management.", "Write down who/what enforces it and how to audit it."],
+  solution="""Compute fabric (IB)  : PKEY per tenant (full/limited), M_Key to protect management; multi-tenant SHARP.
+Tenant access (Eth)  : VNI per tenant (L2) and VRF + L3 VNI (L3); BlueField-3 as the zero-trust boundary.
+Storage               : storage network segmentation + access policy on the storage side; offloaded to BF3.
+Orchestration         : Kubernetes namespaces + ResourceQuota + RBAC; Slurm partitions/accounts.
+Management            : control plane isolated from compute; BCM RBAC, audit trail, LDAP.
+Audit                 : IaC as the source of truth, automatic validation (like make verify), topology compare, logs.""",
+  qa=[("What is the most common isolation failure point?", "Manual misconfiguration (port in the wrong VLAN/VNI, wrong PKEY) and a management path that is not separated."), ("How do you prove isolation to an auditor?", "Automated negative tests (tenant A cannot reach B) at every layer, run periodically and attached as evidence.")])
 
-U(id=93, level=5, area="Insiden", src="UC3", kind="RUN", lab="bootcamp", mins=35,
-  title="Insiden: fabric lambat karena polarisasi ECMP",
-  goal="Mendiagnosis dan memperbaiki distribusi trafik yang menumpuk di satu uplink.",
-  steps=["Gejala: throughput antar-server jauh di bawah kapasitas dan satu uplink jenuh.", "Ukur distribusi: `python3 validation/usecases.py uc3-measure`.", "Akar masalah: hash policy 0 (L3). Perbaikan: `sysctl -w net.ipv4.fib_multipath_hash_policy=1`.", "Ukur ulang."],
+U(id=93, level=5, area="Incidents", src="UC3", kind="RUN", lab="bootcamp", mins=35,
+  title="Incident: slow fabric caused by ECMP polarization",
+  goal="Diagnose and fix traffic piling up on a single uplink.",
+  steps=["Symptom: throughput between servers is far below capacity and one uplink is saturated.", "Measure the distribution: `python3 validation/usecases.py uc3-measure`.", "Root cause: hash policy 0 (L3). Fix: `sysctl -w net.ipv4.fib_multipath_hash_policy=1`.", "Measure again."],
   base="p05-bgp-unnumbered", wait=20, timeout=120,
-  checks=[("local", "docker exec %sleaf1 sysctl -w net.ipv4.fib_multipath_hash_policy=0 >/dev/null; %suc3-measure" % (B, UC), r"(100\.0%|9\d\.\d%)", "insiden direproduksi: satu uplink >= 90%"),
-          ("local", "docker exec %sleaf1 sysctl -w net.ipv4.fib_multipath_hash_policy=1 >/dev/null; %suc3-measure" % (B, UC), r"swp1:\s+[2-7]\d\.\d%.*swp2:\s+[2-7]\d\.\d%", "setelah perbaikan terdistribusi seimbang")],
-  qa=[("Mengapa hash L3 buruk untuk AI?", "Beberapa pasangan IP besar menghasilkan sedikit aliran besar; tanpa port dalam hash mereka bertumpuk pada jalur yang sama.")])
+  checks=[("local", "docker exec %sleaf1 sysctl -w net.ipv4.fib_multipath_hash_policy=0 >/dev/null; %suc3-measure" % (B, UC), r"(100\.0%|9\d\.\d%)", "the incident is reproduced: one uplink >= 90%"),
+          ("local", "docker exec %sleaf1 sysctl -w net.ipv4.fib_multipath_hash_policy=1 >/dev/null; %suc3-measure" % (B, UC), r"swp1:\s+[2-7]\d\.\d%.*swp2:\s+[2-7]\d\.\d%", "after the fix the traffic is balanced")],
+  qa=[("Why is the L3 hash bad for AI?", "A few large IP pairs produce few big flows; without ports in the hash they pile onto the same path.")])
 
-U(id=94, level=5, area="Insiden", src="UC2", kind="RUN", lab="bootcamp", mins=35,
-  title="Insiden: tenant bocor, deteksi dan perbaikan",
-  goal="Mendeteksi port yang salah VLAN lewat audit dan memulihkan isolasi.",
-  steps=["Gejala: tenant B melihat host tenant A.", "Audit: `bridge vlan show dev swp9` di leaf2 menunjukkan VLAN 100 (seharusnya 200).", "Perbaikan: `nv set interface swp9 bridge domain br_default access 200`, apply.", "Uji negatif ulang."],
+U(id=94, level=5, area="Incidents", src="UC2", kind="RUN", lab="bootcamp", mins=35,
+  title="Incident: tenant leak, detection and repair",
+  goal="Detect the wrong-VLAN port through an audit and restore isolation.",
+  steps=["Symptom: tenant B sees tenant A hosts.", "Audit: `bridge vlan show dev swp9` on leaf2 shows VLAN 100 (it should be 200).", "Fix: `nv set interface swp9 bridge domain br_default access 200`, apply.", "Repeat the negative test."],
   base="uc2-tenancy", wait=20,
   pre=[("leaf2", "nv set interface swp9 bridge domain br_default access 100; nv config apply >/dev/null; sleep 3")],
-  checks=[("leaf2", "bridge vlan show dev swp9", r"100", "audit menemukan swp9 di VLAN 100 (salah)"), ("host1", "ping -c 2 -W 2 192.168.1.14", r" 0% packet loss", "kebocoran terbukti"),
-          ("local", "docker exec %sleaf2 sh -c 'nv set interface swp9 bridge domain br_default access 200; nv config apply >/dev/null'; sleep 4; docker exec %shost1 ping -c 2 -W 1 192.168.1.14" % (B, B), r" 100% packet loss", "isolasi pulih setelah perbaikan")],
-  qa=[("Pelajaran proses?", "Perubahan manual tanpa validasi memicu insiden; tambahkan uji negatif otomatis ke pipeline perubahan.")])
+  checks=[("leaf2", "bridge vlan show dev swp9", r"100", "the audit finds swp9 in VLAN 100 (wrong)"), ("host1", "ping -c 2 -W 2 192.168.1.14", r" 0% packet loss", "the leak is proven"),
+          ("local", "docker exec %sleaf2 sh -c 'nv set interface swp9 bridge domain br_default access 200; nv config apply >/dev/null'; sleep 4; docker exec %shost1 ping -c 2 -W 1 192.168.1.14" % (B, B), r" 100% packet loss", "isolation is restored after the fix")],
+  qa=[("Lesson for the process?", "Manual changes without validation trigger incidents; add automatic negative tests to the change pipeline.")])
 
-U(id=95, level=5, area="Insiden", src="Day 2 U3, U4", kind="RUN", lab="ib", fresh=True, mins=35,
-  title="Insiden InfiniBand: link degradasi dan pengurasan (drain)",
-  goal="Menemukan link dengan error tinggi dan mengeluarkannya dari fabric tanpa memutus layanan.",
-  steps=["Suntik error pada uplink leaf01 port 21.", "Deteksi: `perfquery 2 21` menunjukkan SymbolErrorCounter tinggi.", "Mitigasi: lepas link (Unlink), sweep SM.", "Verifikasi: semua tujuan lewat port 22 dan jalur tetap ada."],
+U(id=95, level=5, area="Incidents", src="Day 2 U3, U4", kind="RUN", lab="ib", fresh=True, mins=35,
+  title="InfiniBand incident: a degraded link and draining it",
+  goal="Find the link with high errors and take it out of the fabric without breaking service.",
+  steps=["Inject errors on leaf01 uplink port 21.", "Detect: `perfquery 2 21` shows a high SymbolErrorCounter.", "Mitigate: remove the link (Unlink), re-sweep the SM.", "Verify: every destination goes through port 22 and the path still exists."],
   pre=[("ibsim", "ibsim-cmd PerformanceSet '\"leaf01\"[21]' PortCounters.SymbolErrorCounter=4000 >/dev/null")],
-  checks=[("ib:", "perfquery 2 21", r"SymbolErrorCounter:\.+4000", "port 21 error tinggi terdeteksi"),
-          ("ib:", "ibsim-cmd Unlink '\"leaf01\"[21]' >/dev/null; pkill -HUP opensm; sleep 6; ibroute 2 | grep -c ' 021 '", r"^0$", "tidak ada tujuan lagi lewat port 21"),
-          ("ib:", "ibtracert 5 8", r"spine02", "trafik tetap mengalir lewat spine02")],
+  checks=[("ib:", "perfquery 2 21", r"SymbolErrorCounter:\.+4000", "the high-error port 21 is detected"),
+          ("ib:", "ibsim-cmd Unlink '\"leaf01\"[21]' >/dev/null; pkill -HUP opensm; sleep 6; ibroute 2 | grep -c ' 021 '", r"^0$", "no destination goes through port 21 any more"),
+          ("ib:", "ibtracert 5 8", r"spine02", "traffic still flows through spine02")],
   post=[("ibsim", "ibsim-cmd ReLink '\"leaf01\"[21]' >/dev/null; pkill -HUP opensm")],
-  qa=[("Mengapa drain lebih baik daripada membiarkan link error?", "Link ber-BER tinggi memicu retransmisi dan stall collective; mengeluarkannya lebih baik daripada throughput bergetar.")])
+  qa=[("Why is draining better than leaving the erroring link?", "A high-BER link causes retransmissions and collective stalls; removing it beats jittery throughput.")])
 
-U(id=96, level=5, area="Insiden", src="Day 5 Performance (MTU)", kind="RUN", lab="bootcamp", mins=35,
-  title="Insiden: MTU tidak konsisten di jalur",
-  goal="Mendiagnosis kegagalan paket besar akibat satu hop ber-MTU kecil dan memperbaikinya.",
-  steps=["Host MTU 9000; leaf1 swp1-2 MTU 1500 (salah).", "Gejala: ping kecil lolos, `ping -M do -s 8972` gagal.", "Perbaikan: MTU 9216 di uplink, apply, `ip route flush cache` di host; ping besar lolos."],
+U(id=96, level=5, area="Incidents", src="Day 5 Performance (MTU)", kind="RUN", lab="bootcamp", mins=35,
+  title="Incident: inconsistent MTU along the path",
+  goal="Diagnose large-packet failures caused by one hop with a small MTU and fix it.",
+  steps=["Host MTU 9000; leaf1 swp1-2 MTU 1500 (wrong).", "Symptom: small pings pass, `ping -M do -s 8972` fails.", "Fix: MTU 9216 on the uplinks, apply, `ip route flush cache` on the host; the large ping passes."],
   base="p05-bgp-unnumbered", hosts={"host1": "ip link set eth2 mtu 9000", "host3": "ip link set eth2 mtu 9000"}, wait=20,
   pre=[("leaf1", "nv set interface swp1-2 link mtu 1500; nv config apply >/dev/null")], timeout=60,
-  checks=[("host1", "ping -c 2 -W 2 172.16.28.2", r" 0% packet loss", "ping kecil lolos"), ("host1", "ping -c 2 -W 2 -M do -s 8972 172.16.28.2", r"!, 0% packet loss|!2 received", "ping jumbo gagal (MTU 1500 di uplink)"),
-          ("local", "docker exec %sleaf1 sh -c 'nv set interface swp1-2 link mtu 9216; nv config apply >/dev/null'; sleep 15; docker exec %shost1 sh -c \'ip route flush cache; ping -c 2 -W 2 -M do -s 8972 172.16.28.2\'" % (B, B), r" 0% packet loss", "jumbo lolos setelah MTU diperbaiki")],
-  qa=[("Mengapa gejalanya bisa menipu?", "Ping kecil, DNS, SSH tetap jalan; hanya aliran bersegmen besar (RDMA/TCP jumbo) yang gagal sehingga job training terlihat 'hang'.")])
+  checks=[("host1", "ping -c 2 -W 2 172.16.28.2", r" 0% packet loss", "the small ping passes"), ("host1", "ping -c 2 -W 2 -M do -s 8972 172.16.28.2", r"!, 0% packet loss|!2 received", "the jumbo ping fails (MTU 1500 on the uplinks)"),
+          ("local", "docker exec %sleaf1 sh -c 'nv set interface swp1-2 link mtu 9216; nv config apply >/dev/null'; sleep 15; docker exec %shost1 sh -c \'ip route flush cache; ping -c 2 -W 2 -M do -s 8972 172.16.28.2\'" % (B, B), r" 0% packet loss", "jumbo passes after the MTU is fixed")],
+  qa=[("Why can the symptom be deceptive?", "Small pings, DNS and SSH keep working; only large-segment flows (jumbo RDMA/TCP) fail so the training job just looks hung.")])
 
-U(id=97, level=5, area="Capstone", src="Seluruh Day 3-4, Day 1 U2", kind="RUN", lab="uc1", mins=90,
-  title="Capstone Ethernet: bangun rail fabric dari nol sampai lulus verifikasi",
-  goal="Membangun underlay rail-optimized sesuai spesifikasi (BGP unnumbered + BFD, 4 rail, 2 spine) dan melewati seluruh pemeriksaan otomatis.",
-  steps=["Baca spesifikasi di `labs/uc1-rail-fabric/README.md` (alamat 10.<rail>.<server>.0/31, ASN spine 65000, leaf 65001-65004).", "Deploy kerangka: `make uc UC=1 A=up` (solusi disertakan; untuk latihan hapus isi `labs/uc1-rail-fabric/solution/*.nv` lalu tulis sendiri dan `nvl load`).",
-         "Jalankan `make verify P=uc1`: 11 pemeriksaan termasuk failover terukur.", "Tambahkan satu server dan satu rail baru lewat UI (`make ui`) dan verifikasi."],
+U(id=97, level=5, area="Capstone", src="All Day 3-4, Day 1 U2", kind="RUN", lab="uc1", mins=90,
+  title="Ethernet capstone: build the rail fabric from scratch until verification passes",
+  goal="Build a rail-optimized underlay to spec (BGP unnumbered + BFD, 4 rails, 2 spines) and pass every automatic check.",
+  steps=["Read the spec in `labs/uc1-rail-fabric/README.md` (addresses 10.<rail>.<server>.0/31, spine ASN 65000, leaf 65001-65004).", "Deploy the skeleton: `make uc UC=1 A=up` (the solution is included; to practise, empty `labs/uc1-rail-fabric/solution/*.nv` and write your own with `nvl load`).",
+         "Run `make verify P=uc1`: 11 checks including a measured failover.", "Add one server and one new rail through the UI (`make ui`) and verify."],
   timeout=120,
-  checks=[("local", VER + "uc1", r"11 passed, 0 failed", "11 pemeriksaan capstone lulus")],
-  qa=[("Apa tanda desain Anda benar-benar siap?", "Semua pemeriksaan otomatis hijau termasuk uji kegagalan (failover) dan uji negatif, bukan hanya ping yang berhasil.")])
+  checks=[("local", VER + "uc1", r"11 passed, 0 failed", "the 11 capstone checks pass")],
+  qa=[("What shows your design is really ready?", "Every automatic check is green including the failure test (failover) and the negative tests, not just a ping that succeeds.")])
 
-U(id=98, level=5, area="Capstone", src="Day 2 seluruh", kind="RUN", lab="ib", fresh=True, mins=60,
-  title="Capstone InfiniBand: runbook operasi harian",
-  goal="Menjalankan pemeriksaan harian fabric (SM, inventaris, link, jalur, counter) dan skenario kegagalan sampai pulih.",
-  steps=["Pemeriksaan harian: sminfo, ibswitches/ibhosts, iblinkinfo, perfquery.", "Skenario: putus link, deteksi, pemulihan (UC4).", "Jalankan `make verify P=ib` dan `make verify P=uc4`."],
+U(id=98, level=5, area="Capstone", src="Day 2 all", kind="RUN", lab="ib", fresh=True, mins=60,
+  title="InfiniBand capstone: the daily operations runbook",
+  goal="Run the daily fabric checks (SM, inventory, links, paths, counters) and the failure scenario until recovery.",
+  steps=["Daily checks: sminfo, ibswitches/ibhosts, iblinkinfo, perfquery.", "Scenario: cut a link, detect it, recover (UC4).", "Run `make verify P=ib` and `make verify P=uc4`."],
   timeout=120,
-  checks=[("local", VER + "ib", r"5 passed, 0 failed", "pemeriksaan harian fabric lulus"), ("local", VER + "uc4", r"5 passed, 0 failed", "skenario kegagalan dan pemulihan lulus")],
-  qa=[("Apa yang harus ada di runbook nyata tetapi tidak bisa disimulasikan di sini?", "ibdiagnet terjadwal, firmware check, BER test, UFM health/topology compare, dan penanganan fisik kabel.")])
+  checks=[("local", VER + "ib", r"5 passed, 0 failed", "the daily fabric checks pass"), ("local", VER + "uc4", r"5 passed, 0 failed", "the failure and recovery scenario passes")],
+  qa=[("What must be in a real runbook but cannot be simulated here?", "Scheduled ibdiagnet, firmware checks, BER tests, UFM health/topology compare and physical cable handling.")])
 
-U(id=99, level=5, area="Capstone", src="Seluruh Day 1-5", kind="TEORI", mins=60,
-  title="Capstone cluster: dari rak sampai job berjalan (checklist end-to-end)",
-  goal="Menyusun urutan validasi lengkap sebelum cluster diserahkan ke tenant.",
-  steps=["Urutkan lapisan dari fisik sampai aplikasi.", "Tulis kriteria lulus untuk tiap lapisan."],
-  solution="""1 Fisik/OOB    : power, kabel (LLDP/PTM cocok rencana), BMC terjangkau di jaringan manajemen.
-2 Provisioning : BCM: node ditemukan, kategori dan software image benar, node boot dan tersinkron.
-3 Ethernet     : underlay BGP unnumbered + BFD up, ECMP, MTU konsisten, EVPN/VNI per tenant, uji negatif isolasi.
-4 InfiniBand   : SM master (UFM HA), LID/LFT lengkap, ibdiagnet bersih (speed/width, counter), partisi per tenant.
-5 Storage      : throughput baca/tulis dari semua node; checkpoint uji.
-6 GPU          : dcgmi diag, nvidia-smi topo, MIG sesuai rencana, benchmark NIC (ib_write_bw) mendekati line rate dengan NUMA benar.
-7 Orkestrasi   : Slurm/K8s; GPU/Network Operator; quota dan namespace tenant.
-8 Keamanan     : RBAC, audit, zero trust, control plane terpisah.
-9 Aplikasi     : job NCCL all-reduce multi-node memenuhi target bus bandwidth.""",
-  qa=[("Urutan mana yang tidak boleh dibalik?", "Fisik dan jaringan harus sehat sebelum menyalahkan aplikasi; benchmark NIC sebelum NCCL; NCCL sebelum job produksi.")])
+U(id=99, level=5, area="Capstone", src="All Day 1-5", kind="THEORY", mins=60,
+  title="Cluster capstone: from rack to a running job (end-to-end checklist)",
+  goal="Compose the full validation order before the cluster is handed to tenants.",
+  steps=["Order the layers from physical to application.", "Write the pass criteria for each layer."],
+  solution="""1 Physical/OOB  : power, cabling (LLDP/PTM match the plan), BMC reachable on the management network.
+2 Provisioning  : BCM: nodes discovered, category and software image correct, nodes boot and synchronize.
+3 Ethernet      : BGP unnumbered underlay + BFD up, ECMP, consistent MTU, EVPN/VNI per tenant, negative isolation tests.
+4 InfiniBand    : SM master (UFM HA), complete LID/LFT, clean ibdiagnet (speed/width, counters), partitions per tenant.
+5 Storage       : read/write throughput from all nodes; checkpoint test.
+6 GPU           : dcgmi diag, nvidia-smi topo, MIG as planned, NIC benchmark (ib_write_bw) near line rate with correct NUMA.
+7 Orchestration : Slurm/K8s; GPU/Network Operator; tenant quotas and namespaces.
+8 Security      : RBAC, audit, zero trust, separated control plane.
+9 Application   : a multi-node NCCL all-reduce job meets the bus bandwidth target.""",
+  qa=[("Which order must not be reversed?", "Physical and network must be healthy before blaming the application; benchmark the NIC before NCCL; NCCL before production jobs.")])
 
-U(id=100, level=5, area="Ujian", src="Seluruh materi", kind="TEORI", mins=60,
-  title="Ujian akhir: 20 pertanyaan lintas topik",
-  goal="Mengukur penguasaan seluruh kurikulum. Jawab tanpa melihat solusi, lalu cocokkan.",
-  steps=["Jawab 20 pertanyaan di bagian jawaban (sembunyikan dulu jawabannya).", "Nilai: >= 16 benar = siap; 12-15 = ulangi use case area yang salah; < 12 = ulangi dari level sebelumnya."],
-  qa=[("1. Sebut tiga jaringan terpisah pada arsitektur NCP HGX.", "E-W compute (InfiniBand), N-S tenant/in-band (Ethernet), storage; plus out-of-band manajemen."),
-      ("2. Mengapa spine eBGP-everywhere memakai satu ASN bersama?", "Menyederhanakan (transit saja); konsekuensinya spine tidak saling melihat loopback karena AS-path loop."),
-      ("3. Hitung bandwidth IB 400G, MTU 4092, overhead 42 B.", "400 x 4092/4134 = 395,9 Gbps."),
-      ("4. Apa yang menentukan LID dan siapa yang memberikannya?", "Subnet Manager saat inisialisasi; berbeda dari GUID tetap pabrik."),
-      ("5. Aturan komunikasi PKEY?", "full-full ya, full-limited ya, limited-limited tidak."),
-      ("6. Mengapa BFD untuk AI fabric?", "Konvergensi sub-detik; timer BGP 9 detik membuat job training berhenti."),
-      ("7. Apa itu polarisasi ECMP dan solusinya?", "Aliran besar bertumpuk di satu jalur karena hash L3; hash L4/flowlet/adaptive routing/spraying."),
-      ("8. Overhead VXLAN dan MTU underlay yang aman?", "50 byte; underlay 9216 untuk host 9000."),
-      ("9. Beda VNI dan VLAN?", "VLAN lokal per leaf; VNI global per segmen overlay."),
-      ("10. Apa bedanya EVPN Type-2, Type-3, Type-5?", "MAC/IP, inclusive multicast (VTEP flood list), prefix IP."),
-      ("11. Mengapa symmetric routing lebih skalabel?", "Leaf tidak perlu semua subnet; routing di ingress dan egress via L3 VNI."),
-      ("12. Mengapa MTU tidak konsisten berbahaya?", "Paket besar dijatuhkan, ping kecil tetap normal sehingga sulit dideteksi."),
-      ("13. Apa itu MIG dan batasnya?", "Partisi GPU hingga 7 instance terisolasi per GPU; 56 per sistem 8 GPU."),
-      ("14. Beda kategori node dan software image di BCM?", "Kategori = konfigurasi bersama; image = isi filesystem node."),
-      ("15. Prioritas role di BCM?", "Kategori 250, overlay 500 default (0-1000 kecuali 250/750), node 750."),
-      ("16. Fungsi ibdiagnet -pc?", "Membersihkan counter sebelum periode uji."),
-      ("17. Fungsi UFM topology compare?", "Membandingkan topologi saat ini dengan snapshot master untuk menemukan perubahan."),
-      ("18. Apa yang dilakukan GPU Operator?", "Mengotomasi driver, toolkit, device plugin, DCGM exporter, MIG manager."),
-      ("19. Mengapa training butuh storage baca cepat dan cache?", "Dataset dibaca berulang tiap epoch dengan urutan acak."),
-      ("20. Bagaimana membuktikan isolasi tenant?", "Uji negatif otomatis di tiap lapisan dan audit konfigurasi, bukan hanya uji positif.")])
+U(id=100, level=5, area="Exam", src="All material", kind="THEORY", mins=60,
+  title="Final exam: 20 questions across all topics",
+  goal="Measure mastery of the whole curriculum. Answer without looking at the solutions, then compare.",
+  steps=["Answer the 20 questions in the answers section (keep the answers hidden at first).", "Score: >= 16 correct = ready; 12-15 = repeat the use cases of the areas you missed; < 12 = repeat from the earlier levels."],
+  qa=[("1. Name three separate networks in the NCP HGX architecture.", "E-W compute (InfiniBand), N-S tenant/in-band (Ethernet), storage; plus out-of-band management."),
+      ("2. Why do the spines in eBGP-everywhere share one ASN?", "It simplifies things (transit only); the consequence is that spines do not see each other's loopbacks because of AS-path loop prevention."),
+      ("3. Compute IB 400G bandwidth, MTU 4092, overhead 42 B.", "400 x 4092/4134 = 395.9 Gbps."),
+      ("4. What determines the LID and who assigns it?", "The Subnet Manager at initialization; different from the factory GUID."),
+      ("5. PKEY communication rules?", "full-full yes, full-limited yes, limited-limited no."),
+      ("6. Why BFD for an AI fabric?", "Sub-second convergence; a 9-second BGP timer stops the training job."),
+      ("7. What is ECMP polarization and its fix?", "Large flows pile onto one path because of the L3 hash; L4 hash/flowlet/adaptive routing/spraying."),
+      ("8. VXLAN overhead and a safe underlay MTU?", "50 bytes; an underlay of 9216 for 9000-byte hosts."),
+      ("9. VNI vs VLAN?", "A VLAN is local per leaf; a VNI is global per overlay segment."),
+      ("10. What are EVPN Type-2, Type-3 and Type-5?", "MAC/IP, inclusive multicast (VTEP flood list), IP prefix."),
+      ("11. Why does symmetric routing scale better?", "Leaves do not need every subnet; routing at ingress and egress through the L3 VNI."),
+      ("12. Why is an inconsistent MTU dangerous?", "Large packets are dropped while small pings stay normal, so it is hard to detect."),
+      ("13. What is MIG and its limit?", "GPU partitioning into up to 7 isolated instances per GPU; 56 per 8-GPU system."),
+      ("14. Node category vs software image in BCM?", "A category = shared configuration; an image = the node's filesystem contents."),
+      ("15. Role priorities in BCM?", "Category 250, overlay 500 default (0-1000 except 250/750), node 750."),
+      ("16. What does ibdiagnet -pc do?", "Clears the counters before a test period."),
+      ("17. What does UFM topology compare do?", "Compares the current topology with the master snapshot to find changes."),
+      ("18. What does the GPU Operator do?", "Automates the driver, toolkit, device plugin, DCGM exporter and MIG manager."),
+      ("19. Why does training need fast reads and cache?", "The dataset is read repeatedly every epoch in random order."),
+      ("20. How do you prove tenant isolation?", "Automatic negative tests at each layer and configuration audits, not only positive tests.")])

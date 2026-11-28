@@ -2,31 +2,31 @@
 
 | | |
 |---|---|
-| Level | 4 - Lanjut |
+| Level | 4 - Advanced |
 | Area | EVPN |
-| Sumber materi | Day 4 U15 |
-| Jenis | RUN, dijalankan di lab dan diverifikasi otomatis |
-| Estimasi | 20 menit |
-| Status uji | LULUS (diverifikasi otomatis) (2026-11-27 18:19, 22.7 s) |
+| Source material | Day 4 U15 |
+| Type | RUN, executed in the lab and verified automatically |
+| Estimated time | 20 min |
+| Test status | PASSED (verified automatically) (2026-11-27 18:19, 22.7 s) |
 
-## Tujuan
+## Goal
 
-Mengurangi flooding ARP di overlay dengan suppression pada VTEP.
+Reduce ARP flooding in the overlay with suppression on the VTEP.
 
-## Prasyarat
+## Prerequisites
 
-- `make up` (lab bootcamp berjalan)
-- Docker Desktop berjalan; perintah `make` dari folder proyek
+- `make up` (bootcamp lab running)
+- Docker Desktop running; run `make` from the project folder
 
-## Langkah
+## Steps
 
-1. `make solve P=06` lalu `nv set nve vxlan arp-nd-suppress on` di kedua leaf.
+1. `make solve P=06`, then `nv set nve vxlan arp-nd-suppress on` on both leaves.
 2. `bridge -d link show dev vxlan10`: neigh_suppress on.
 
-## Solusi
+## Solution
 
 ```bash
-# Konfigurasi dasar: labs/p06-vxlan-evpn/solution/<node>.nv (contoh leaf1). Terapkan: make solve P=06
+# Base configuration: labs/p06-vxlan-evpn/solution/<node>.nv (example: leaf1). Apply with: make solve P=06
 nv set system hostname leaf1
 nv set interface lo ip address 172.16.100.1/32
 nv set interface swp1-2
@@ -53,20 +53,20 @@ nv set nve vxlan arp-nd-suppress on
 nv set nve vxlan arp-nd-suppress on
 ```
 
-## Verifikasi otomatis
+## Automatic verification
 
 ```bash
 make curriculum ID=81
 ```
 
-Pemeriksaan:
+Checks:
 
-- neigh_suppress aktif pada vxlan10
-- konektivitas tetap normal
+- neigh_suppress is active on vxlan10
+- connectivity stays normal
 
-## Pertanyaan dan jawaban
+## Questions and answers
 
-<details><summary>Bagaimana suppression bekerja?</summary>
+<details><summary>How does suppression work?</summary>
 
-VTEP menjawab ARP dari tabel neighbor hasil EVPN Type-2 sehingga request tidak dibanjirkan ke seluruh VTEP.
+The VTEP answers ARP from the neighbor table built from EVPN Type-2 so requests are not flooded to every VTEP.
 </details>

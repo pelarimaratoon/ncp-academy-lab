@@ -1,9 +1,9 @@
-# Practice 02: Fungsi dasar switch (interface L3, MTU, LLDP)
+# Practice 02: Switch basics (L3 interfaces, MTU, LLDP)
 
-**Materi:** Day 3 Unit 4, lab guide Practice 2. **Tujuan:** interface routed, loopback, MTU, melihat tetangga LLDP.
+**Material:** Day 3 Unit 4, lab guide Practice 2. **Goal:** routed interfaces, the loopback, MTU, and viewing LLDP neighbors.
 
-## Tugas
-Mulai dari `make reset`. Pada setiap switch atur loopback dan IP link point-to-point (tabel di [docs/ip-schema.md](../../docs/ip-schema.md)), contoh leaf1:
+## Tasks
+Start from `make reset`. On every switch set the loopback and the point-to-point link IPs (the table is in [docs/ip-schema.md](../../docs/ip-schema.md)). For example, leaf1:
 ```
 nv set system hostname leaf1
 nv set interface lo ip address 172.16.100.1/32
@@ -12,12 +12,12 @@ nv set interface swp2 ip address 172.16.14.1/24
 nv set interface swp1 link mtu 9000
 nv config apply
 ```
-Uji: `ping 172.16.13.3` dari leaf1 (spine3 harus sudah dikonfigurasi). Lihat tetangga: `lldpctl`. Coba `nv set interface swp1 link state down`, apply, lalu kembalikan.
+Test: `ping 172.16.13.3` from leaf1 (spine3 must already be configured). See the neighbors with `lldpctl`. Try `nv set interface swp1 link state down`, apply, then put it back.
 
-Cek hasil: `make solve P=02`, `make verify P=02`.
+Check the result: `make solve P=02`, `make verify P=02`.
 
-<details><summary>Pertanyaan</summary>
+<details><summary>Questions</summary>
 
-- *Apa yang terjadi pada `ping -M do -s 8972 172.16.13.3` dari leaf1 dan pada `-s 8973`?* 8972 + 28 byte header = 9000 lolos; 8973 gagal ("message too long") karena MTU swp1 leaf1 = 9000.
-- *Mengapa MTU dua ujung link sebaiknya sama?* Paket yang lebih besar dari MTU penerima dibuang diam-diam.
+- *What happens with `ping -M do -s 8972 172.16.13.3` from leaf1, and with `-s 8973`?* 8972 + 28 bytes of header = 9000 passes; 8973 fails ("message too long") because the MTU of leaf1's swp1 is 9000.
+- *Why should both ends of a link have the same MTU?* A packet larger than the receiver's MTU is silently dropped.
 </details>
